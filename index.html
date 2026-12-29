@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07182B"><title>UNIVERSAL LIQUOR STORE</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{--lime:#AFFF00;--black:#050505;--navy:#07182B;--blue:#1E90FF;--teal:#2DD4BF;--bg:#EEF4F6;--text:#0B1B2A;--muted:#5B6B78;--danger:#D92D20}
+*{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,var(--black),var(--navy));color:#fff;padding:14px;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--lime)}
+header b{font-size:20px}header span{color:var(--lime)}
+nav{display:flex;gap:6px;overflow:auto;padding:8px;background:#fff;position:sticky;top:61px;z-index:5;box-shadow:0 2px 10px rgba(7,24,43,.08)}
+nav button{border:0;padding:10px 14px;border-radius:20px;background:#E8F3F5;color:var(--navy);font-weight:700;white-space:nowrap}
+nav button.on{background:var(--black);color:var(--lime)}
+main{padding:12px;max-width:1100px;margin:auto}.page{display:none}.page.on{display:block}
+.card{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 3px 12px rgba(7,24,43,.09);border-top:3px solid var(--teal)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.big{font-size:23px;font-weight:800;color:var(--navy)}.orange{color:var(--lime)}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;border:1px solid #C7D5DC;border-radius:10px;background:#fff}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-color:var(--blue)}
+.btn{background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff;border:0;padding:12px;border-radius:10px;font-weight:800;width:100%;margin:5px 0}
+.btn.o{background:var(--black);color:var(--lime)}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #E3EBEF;padding:9px 0}
+.row button,.mini{border:0;border-radius:8px;padding:8px 10px;background:#E8F3F5;color:var(--navy);font-weight:700;margin:2px}
+.small{font-size:13px;color:var(--muted)}.low{color:var(--danger);font-weight:800}
+#login{max-width:430px;margin:36px auto;padding:12px}
+#login .card{background:linear-gradient(160deg,var(--navy),var(--black));color:#fff;border-top:4px solid var(--lime)}
+#login .small{color:#C9DCE6}.lang{display:flex;gap:8px}.lang button{flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#toast{display:none;position:fixed;left:12px;right:12px;bottom:14px;z-index:50;background:var(--black);color:#fff;border-left:5px solid var(--lime);border-radius:12px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:pre-line}
+footer{text-align:center;padding:18px 12px 86px;color:var(--muted);font-size:13px}
+#supplierFloat{position:fixed;right:14px;bottom:64px;z-index:20}
+#supplierFloat a{display:block;text-align:center;margin:8px 0;padding:12px 16px;border-radius:30px;text-decoration:none;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+@media(max-width:640px){header b{font-size:17px}main{padding:8px}.grid{grid-template-columns:1fr 1fr}.big{font-size:19px}.row{align-items:flex-start}nav{top:57px}#supplierFloat{right:10px;bottom:58px}#supplierFloat a{padding:11px 13px;font-size:13px}}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+@media print{header,nav,footer,#supplierFloat,#toast{display:none}}
+</style></head><body>
+
+<div id="login"><div class="card" style="text-align:center">
+<h1 style="color:#fff">UNIVERSAL <span class="orange">LIQUOR STORE</span></h1>
+<p class="small" data-i18n="subtitle"></p><p class="small" id="cloudStatus"></p>
+<div class="lang"><button class="btn" onclick="setLang('en')">English</button>
+<button class="btn o" onclick="setLang('sw')">Kiswahili</button></div>
+<select id="loginUser"></select>
+<div style="display:flex;gap:6px">
+<input id="loginPin" type="password" inputmode="numeric" placeholder="PIN">
+<button type="button" class="mini" onclick="togglePin('loginPin',this)">👁️</button>
+</div>
+<label class="small" style="display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0">
+<input id="rememberMe" type="checkbox" style="width:auto"> Remember Me
+</label>
+<button class="btn o" onclick="login()" data-i18n="login"></button>
+<button type="button" onclick="forgotPin()" style="background:none;border:0;color:#AFFF00;font-weight:800;margin-top:8px">Forgot Password?</button>
+</div></div>
+
+<div id="app" style="display:none">
+<header><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+<div><b>UNIVERSAL <span>LIQUOR STORE</span></b>
+<div class="small" style="color:#C9DCE6" id="who"></div></div>
+<button id="adminLogout" onclick="logout()" style="display:none;border:0;border-radius:10px;padding:10px 14px;background:#AFFF00;color:#050505;font-weight:800">Logout</button>
+</div></header>
+<nav id="nav"></nav><main>
+<div class="card" id="shiftBar" style="display:none">
+<div class="row" style="border:0">
+<span><b id="shiftTitle">Shift</b><br><span class="small" id="shiftInfo"></span></span>
+<button class="mini" id="shiftBtn" onclick="toggleShift()"></button>
+</div>
+</div>
+<section class="page" id="dash"><select id="dashBranch" onchange="render()"></select>
+<div class="grid" id="stats"></div><div class="card" id="mgrShiftCard" style="display:none">
+<h3>Shift Management - All Branches</h3>
+<label>Branch</label>
+<select id="mgrShiftBranch" onchange="renderMgrShifts()"></select>
+<label>Staff</label>
+<select id="mgrShiftStaff"></select>
+<label>Date</label>
+<input type="date" id="mgrShiftDate">
+<div id="mgrShiftCats">
+<label>M-Pesa Float Sales</label><input type="number" class="mgrCat" data-name="M-Pesa Float" value="0">
+<label>Airtel Money Float Sales</label><input type="number" class="mgrCat" data-name="Airtel Money Float" value="0">
+<label>Wholesale Sales</label><input type="number" class="mgrCat" data-name="Wholesale Sales" value="0">
+</div>
+<label>Cash</label>
+<input type="number" id="mgrShiftCash" value="0" oninput="calcMgrShiftNet()">
+<label>M-Pesa</label>
+<input type="number" id="mgrShiftMpesa" value="0" oninput="calcMgrShiftNet()">
+<label>Card / Bank</label>
+<input type="number" id="mgrShiftCardPay" value="0" oninput="calcMgrShiftNet()">
+<label>Expenses</label>
+<input type="number" id="mgrShiftExpenses" value="0" oninput="calcMgrShiftNet()">
+<label>Net</label>
+<input type="number" id="mgrShiftNet" readonly>
+<label>Approved By</label>
+<input type="text" id="mgrShiftApprovedBy">
+<button class="btn" onclick="saveMgrShift()">Save Shift</button>
+<div id="mgrShiftList"></div>
+</div>
+<div class="card"><h3 data-i18n="paymentToday"></h3><div class="grid" id="payStats"></div></div>
+<div class="card"><h3 data-i18n="lowStock"></h3><div id="alerts"></div>
+<button class="btn o" onclick="orderWA()" data-i18n="autoOrder"></button></div></section>
+
+<section class="page" id="pos"><div class="card"><h3 data-i18n="pos"></h3>
+<div class="grid" id="posPay"></div>
+<div class="card" style="margin:10px 0">
+<h3 id="stockTitle">Current Stock</h3>
+<div class="grid" id="stockSummary"></div>
+</div>
+<select id="posCat" onchange="renderPOS()"></select>
+<input id="search" oninput="renderPOS()">
+<div id="posList"></div></div>
+<div class="card"><h3 data-i18n="cart"></h3><div id="cart"></div><h3 id="total"></h3>
+<input id="custName"><input id="custPhone" placeholder="2547...">
+<select id="pay" onchange="payChanged()">
+<option value="Cash">Cash</option>
+<option value="M-Pesa Till">M-Pesa Till</option>
+<option value="Paybill">Paybill</option>
+<option value="Debt" data-i18n="debt"></option></select>
+<div id="stkBox" style="display:none">
+<p class="small" id="stkInfo"></p>
+<button class="btn" id="stkBtn" onclick="sendSTK()">Send STK Push</button>
+<p class="small" id="stkStatus"></p></div>
+<button class="btn o" onclick="checkout()" data-i18n="completeSale"></button>
+<button class="btn" onclick="print()" data-i18n="printReceipt"></button>
+<div id="receiptBox"></div></div></section>
+
+<section class="page" id="products"><div class="card"><h3 data-i18n="addDrink"></h3>
+<input id="pId" type="hidden"><input id="pName">
+<label class="small" data-i18n="category"></label>
+<select id="pCat" onchange="categoryChanged()"></select>
+<label class="small" data-i18n="drinkType"></label><select id="pSub"></select>
+<label class="small" data-i18n="bottleSize"></label>
+<div class="two"><input id="pSize" type="number" step="any" placeholder="500">
+<select id="pSizeUnit" onchange="sizeUnitChanged()">
+<option value="ml">Millilitres (ml)</option><option value="L">Litres (L)</option>
+</select></div>
+<p class="small" id="sizeRule"></p>
+<select id="pBranch"></select>
+<input id="pQty" type="number"><input id="pCost" type="number"><input id="pPrice" type="number">
+<input id="pReorder" type="number">
+<button class="btn o" onclick="saveProduct()" data-i18n="saveDrink"></button></div>
+<div class="card"><h3 data-i18n="inventory"></h3><div id="prodList"></div></div></section>
+
+<section class="page" id="reports"><div class="card"><h3 data-i18n="reports"></h3>
+<select id="repBranch"></select>
+<button class="btn" onclick="report(1)" data-i18n="daily"></button>
+<button class="btn" onclick="report(7)" data-i18n="weekly"></button>
+<button class="btn" onclick="report(30)" data-i18n="monthly"></button>
+<div class="two">
+<div>
+<label class="small">From Date</label>
+<input id="repFrom" type="date">
+</div>
+<div>
+<label class="small">To Date</label>
+<input id="repTo" type="date">
+</div>
+</div>
+<button class="btn o" onclick="reportByDate()">Report by Date</button>
+<div id="rep"></div></div>
+<div class="card"><h3 data-i18n="recordExpense"></h3>
+<input id="expName"><input id="expAmt" type="number">
+<button class="btn o" onclick="addExpense()" data-i18n="saveExpense"></button></div></section>
+
+<section class="page" id="admin">
+<div class="card"><h3>Admin Settings</h3>
+<label class="small" data-i18n="supplier"></label>
+<input id="supplierName"><input id="supplierPhone" placeholder="2547...">
+<button class="btn" onclick="saveSupplier()" data-i18n="saveSupplier"></button>
+<label class="small">M-Pesa Till Number</label><input id="tillNumber">
+<label class="small">Paybill Number</label><input id="paybillNumber">
+<label class="small">Paybill Account</label><input id="paybillAccount">
+<button class="btn o" onclick="savePaymentSettings()">Save Payment Settings</button></div>
+
+<div class="card"><h3 data-i18n="branches"></h3><input id="newBranch">
+<button class="btn o" onclick="addBranch()" data-i18n="addBranch"></button><div id="branchList"></div></div>
+<div class="card"><h3 data-i18n="staffManagement"></h3>
+<input id="sName"><input id="sPin" type="password" inputmode="numeric">
+<select id="sBranch"></select>
+<select id="sRole"><option>Staff</option><option>Manager</option></select>
+<button class="btn o" onclick="addStaff()" data-i18n="addStaff"></button><div id="staffList"></div></div>
+<div class="card"><h3 data-i18n="staffHistory"></h3>
+<select id="historyStaff" onchange="renderStaffHistory()"></select><div id="staffHistory"></div></div>
+<div class="card"><h3>Shift Management</h3>
+<label class="small">Select Staff</label>
+<select id="shiftStaff" onchange="renderShift()"></select>
+<label class="small">From Date</label>
+<input id="shiftFrom" type="date" onchange="renderShift()">
+<label class="small">To Date</label>
+<input id="shiftTo" type="date" onchange="renderShift()">
+<label class="small">Shift Start Time</label>
+<input id="shiftStartTime" type="time" value="07:00">
+<label class="small">Shift End Time</label>
+<input id="shiftEndTime" type="time" value="22:00">
+<div id="shiftBox"></div>
+<div id="shiftSummary"></div>
+<div id="shiftHistory"></div></div>
+<div class="card"><h3>Password Recovery</h3>
+<div id="recoveryRequests"></div>
+<label class="small">Select Admin / Staff / Manager</label>
+<select id="recoveryUser"></select>
+<div style="display:flex;gap:6px">
+<input id="recoveryPin" type="password" inputmode="numeric" placeholder="New PIN">
+<button type="button" class="mini" onclick="togglePin('recoveryPin',this)">👁️</button>
+</div>
+<button class="btn o" onclick="saveRecoveryPin()">Save Recovery PIN</button>
+<div id="recoveryHistory"></div>
+</div>
+<div class="card"><h3 data-i18n="debtors"></h3><div class="big" id="debtorTotal"></div><div id="debtorList"></div></div>
+<div class="card"><h3 data-i18n="creditors"></h3><div class="big" id="creditorTotal"></div><div id="creditorList"></div></div>
+<div class="card"><h3 data-i18n="addDebtRecord"></h3>
+<input id="dName"><input id="dPhone" placeholder="2547..."><input id="dAmt" type="number">
+<select id="dType"><option value="Debtor" data-i18n="debtor"></option>
+<option value="Creditor" data-i18n="creditor"></option></select>
+<select id="dBranch"></select>
+<label class="small">Message draft</label><textarea id="dDraft"></textarea>
+<button class="btn o" onclick="saveDebt()" data-i18n="save"></button></div>
+</section>
+
+<section class="page" id="more"><div class="card"><h3 data-i18n="settings"></h3>
+<label class="small" data-i18n="language"></label>
+<select id="langSel" onchange="setLang(this.value)">
+<option value="en">English</option><option value="sw">Kiswahili</option></select>
+<input id="newPin" type="password">
+<button class="btn" onclick="changePin()" data-i18n="changePin"></button></div>
+<div class="card"><h3 data-i18n="backupCenter"></h3>
+<p class="small" data-i18n="backupInfo"></p>
+<button class="btn" onclick="downloadFullBackup()" data-i18n="downloadBackup"></button>
+<button class="btn o" onclick="backupToWhatsApp()" data-i18n="backupWhatsApp"></button>
+<button class="btn" onclick="exportCSV('sales')" data-i18n="exportSales"></button>
+<button class="btn" onclick="exportCSV('products')" data-i18n="exportStock"></button>
+<label class="small" data-i18n="restoreBackup"></label>
+<input id="restorePin" type="password" placeholder="Admin PIN">
+<input type="file" accept=".json" onchange="restoreFullBackup(event)"></div>
+<div class="card"><h3 data-i18n="auditLog"></h3>
+<select id="auditBranch" onchange="render()"></select><div id="audit"></div></div></section>
+</main>
+
+<div id="supplierFloat">
+<a id="supplierCall" href="#" style="background:#1E90FF;color:#fff">Call Supplier</a>
+<a id="supplierWA" href="#" target="_blank" style="background:#050505;color:#AFFF00">WhatsApp Supplier</a>
+</div>
+<footer>Powered by <b>GlobaltechKE</b>. ©2026 All Rights Reserved.</footer>
+</div>
+<div id="toast" onclick="this.style.display='none'"></div>
+
+<script>
+/* ===== CLIENT DETAILS: JAZA HAPA TU ===== */
+const CLIENT_FIREBASE={apiKey:"ENTER_CLIENT_API_KEY",authDomain:"project.firebaseapp.com",
+projectId:"project-id",storageBucket:"project.appspot.com",
+messagingSenderId:"000000000",appId:"1:000000000:web:xxxx"};
+
+const CLIENT_MPESA={
+  stkEndpoint:"https://us-central1-PROJECT-ID.cloudfunctions.net/stkPush",
+  statusEndpoint:"https://us-central1-PROJECT-ID.cloudfunctions.net/stkStatus"
+};
+/* ======================================== */
+
+const PAYMENTS=['Cash','M-Pesa Till','Paybill','Debt'];
+const CATEGORIES={
+'Alcoholic':['Beer','Whisky','Vodka','Gin','Wine','Brandy','Champagne','Cider','Other Alcoholic'],
+'Sodas':['Cola','Orange Soda','Lemon Soda','Ginger Soda','Tonic Water','Soda Water','Energy Soda','Other Soda'],
+'Drinking Water':['Still Water','Mineral Water','Sparkling Water','Purified Water'],
+'Other Drinks':['Juice','Energy Drink','Malt Drink','Milk Drink','Iced Tea','Coffee Drink','Other']};
+
+const I18N={
+en:{subtitle:"Liquor Store Management System",login:"Login",dashboard:"Dashboard",sell:"Sell",drinks:"Drinks",reports:"Reports",admin:"Admin",more:"More",paymentToday:"Sales by Payment Method Today",lowStock:"Low Stock Alerts",autoOrder:"Send Auto-Order via WhatsApp",supplier:"Supplier",supplierName:"Supplier name",supplierPhone:"Supplier phone",saveSupplier:"Save Supplier Contact",pos:"Point of Sale",allDrinks:"All Drinks",search:"Search drink...",cart:"Cart",customerName:"Customer name",customerPhone:"Customer phone, e.g. 2547...",debt:"Debt",completeSale:"Complete Sale",printReceipt:"Print Receipt / Invoice",addDrink:"Add Drink",drinkName:"Drink name",category:"Category",drinkType:"Drink type",bottleSize:"Bottle size",sodaRule:"Sodas are recorded in millilitres only.",waterRule:"Drinking Water is sold as sealed bottles. Record size in millilitres or litres, and stock in whole bottles.",mlRule:"This category is recorded in millilitres.",stockBottles:"Sealed bottles in stock",buyingPrice:"Buying price per bottle",sellingPrice:"Selling price per bottle",lowAlert:"Low stock alert at",saveDrink:"Save Drink",inventory:"Inventory",daily:"Daily",weekly:"Weekly",monthly:"Monthly",recordExpense:"Record Expense",expense:"Expense",amount:"Amount",saveExpense:"Save Expense",branches:"Branches",newBranch:"New branch name",addBranch:"Add Branch",staffManagement:"Staff Management",staffName:"Staff name",staffPin:"Staff PIN",addStaff:"Add Staff",staffHistory:"Staff Sales History",allStaff:"All Staff",noSales:"No sales recorded.",debtors:"Debtors",creditors:"Creditors",debtor:"Debtor",creditor:"Creditor",addDebtRecord:"Add Debtor / Creditor Record",name:"Name",phone:"Phone number",save:"Save",settings:"Settings",language:"Language",newPin:"New PIN",changePin:"Change My PIN",backupCenter:"Backup Center",backupInfo:"Download a full backup regularly and keep a copy outside this phone.",downloadBackup:"Download Full Backup",backupWhatsApp:"Backup to WhatsApp",exportSales:"Export Sales CSV",exportStock:"Export Stock CSV",restoreBackup:"Restore Backup (Admin only)",auditLog:"Audit Log",todaySales:"Today Sales",todayProfit:"Today Profit",stockValue:"Stock Value",stockHealthy:"Stock levels are healthy.",bottles:"bottles",sales:"sales",edit:"Edit",delete:"Delete",remove:"Remove",add:"Add",paid:"Mark Paid",cartEmpty:"Cart is empty.",total:"Total",allBranches:"All Branches",incorrectPin:"Incorrect PIN.",adminOnly:"Admin only.",enterDrink:"Enter drink name.",enterSize:"Enter bottle size.",insufficient:"Insufficient stock: ",branch:"Branch",grossProfit:"Gross Profit",expenses:"Expenses",netProfit:"Net Profit",printReport:"Print Report",ready:"System ready.",connected:"Connected. Live sync active.",servedBy:"Served by",thankYou:"Thank you",stockOrder:"STOCK ORDER",remaining:"remaining",pinShort:"PIN must be at least 4 digits.",invalidBackup:"Invalid backup file.",restoreDone:"Restore completed.",enterSupplier:"Enter supplier phone in Admin Settings first.",noRecords:"No records.",saved:"Saved.",sendReceipt:"Send Receipt via WhatsApp"},
+sw:{subtitle:"Mfumo wa Kusimamia Duka la Vinywaji",login:"Ingia",dashboard:"Dashibodi",sell:"Uza",drinks:"Vinywaji",reports:"Ripoti",admin:"Msimamizi",more:"Zaidi",paymentToday:"Mauzo kwa Njia ya Malipo Leo",lowStock:"Tahadhari ya Stock Ndogo",autoOrder:"Tuma Oda ya Stock kwa WhatsApp",supplier:"Msambazaji",supplierName:"Jina la msambazaji",supplierPhone:"Simu ya msambazaji",saveSupplier:"Hifadhi Msambazaji",pos:"Sehemu ya Mauzo",allDrinks:"Vinywaji Vyote",search:"Tafuta kinywaji...",cart:"Kikapu",customerName:"Jina la mteja",customerPhone:"Simu ya mteja, mfano 2547...",debt:"Deni",completeSale:"Kamilisha Mauzo",printReceipt:"Chapisha Risiti / Ankara",addDrink:"Ongeza Kinywaji",drinkName:"Jina la kinywaji",category:"Aina Kuu",drinkType:"Aina ya Kinywaji",bottleSize:"Ukubwa wa chupa",sodaRule:"Soda hurekodiwa kwa millilitres pekee.",waterRule:"Maji ya kunywa huuzwa kwa chupa zilizofungwa. Rekodi ukubwa kwa millilitres au litres, na stock kwa chupa kamili.",mlRule:"Aina hii hurekodiwa kwa millilitres.",stockBottles:"Chupa zilizofungwa zilizopo",buyingPrice:"Bei ya kununua kwa chupa",sellingPrice:"Bei ya kuuza kwa chupa",lowAlert:"Tahadhari stock ikifika",saveDrink:"Hifadhi Kinywaji",inventory:"Stock",daily:"Kila Siku",weekly:"Kila Wiki",monthly:"Kila Mwezi",recordExpense:"Rekodi Matumizi",expense:"Matumizi",amount:"Kiasi",saveExpense:"Hifadhi Matumizi",branches:"Matawi",newBranch:"Jina la tawi jipya",addBranch:"Ongeza Tawi",staffManagement:"Usimamizi wa Wafanyakazi",staffName:"Jina la mfanyakazi",staffPin:"PIN ya mfanyakazi",addStaff:"Ongeza Mfanyakazi",staffHistory:"Historia ya Mauzo ya Wafanyakazi",allStaff:"Wafanyakazi Wote",noSales:"Hakuna mauzo.",debtors:"Wadaiwa",creditors:"Wadai",debtor:"Mdaiwa",creditor:"Mdai",addDebtRecord:"Ongeza Mdaiwa / Mdai",name:"Jina",phone:"Namba ya simu",save:"Hifadhi",settings:"Mipangilio",language:"Lugha",newPin:"PIN Mpya",changePin:"Badilisha PIN Yangu",backupCenter:"Kituo cha Backup",backupInfo:"Pakua backup kamili mara kwa mara na uhifadhi nakala nje ya simu hii.",downloadBackup:"Pakua Backup Kamili",backupWhatsApp:"Backup kwa WhatsApp",exportSales:"Pakua Mauzo CSV",exportStock:"Pakua Stock CSV",restoreBackup:"Rejesha Backup (Admin pekee)",auditLog:"Kumbukumbu za Shughuli",todaySales:"Mauzo ya Leo",todayProfit:"Faida ya Leo",stockValue:"Thamani ya Stock",stockHealthy:"Stock iko sawa.",bottles:"chupa",sales:"mauzo",edit:"Hariri",delete:"Futa",remove:"Ondoa",add:"Ongeza",paid:"Imelipwa",cartEmpty:"Kikapu hakina kitu.",total:"Jumla",allBranches:"Matawi Yote",incorrectPin:"PIN si sahihi.",adminOnly:"Admin pekee.",enterDrink:"Weka jina la kinywaji.",enterSize:"Weka ukubwa wa chupa.",insufficient:"Stock haitoshi: ",branch:"Tawi",grossProfit:"Faida Ghafi",expenses:"Matumizi",netProfit:"Faida Halisi",printReport:"Chapisha Ripoti",ready:"Mfumo uko tayari.",connected:"Imeunganishwa. Data inasasishwa moja kwa moja.",servedBy:"Umehudumiwa na",thankYou:"Asante",stockOrder:"ODA YA STOCK",remaining:"imebaki",pinShort:"PIN iwe angalau tarakimu 4.",invalidBackup:"Faili la backup si sahihi.",restoreDone:"Kurejesha kumekamilika.",enterSupplier:"Weka simu ya msambazaji Admin Settings kwanza.",noRecords:"Hakuna rekodi.",saved:"Imehifadhiwa.",sendReceipt:"Tuma Risiti kwa WhatsApp"}};
+
+let lang=localStorage.ulsLang||'en';const t=k=>I18N[lang][k]||k;
+const toastEl=document.getElementById('toast');
+function toast(msg){toastEl.textContent=msg;toastEl.style.display='block';
+clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>toastEl.style.display='none',5000)}
+function categoryLabel(c){return lang=='en'?c:
+{'Alcoholic':'Pombe','Sodas':'Soda','Drinking Water':'Maji ya Kunywa','Other Drinks':'Vinywaji Vingine'}[c]||c}
+function fillCategories(){let oldPos=posCat.value,oldP=pCat.value;
+posCat.innerHTML=`<option value="">${t('allDrinks')}</option>`+
+Object.keys(CATEGORIES).map(c=>`<option value="${c}">${categoryLabel(c)}</option>`).join('');
+pCat.innerHTML=Object.keys(CATEGORIES).map(c=>`<option value="${c}">${categoryLabel(c)}</option>`).join('');
+posCat.value=oldPos;if(oldP)pCat.value=oldP;categoryChanged()}
+function categoryChanged(){pSub.innerHTML=(CATEGORIES[pCat.value]||[]).map(x=>`<option>${x}</option>`).join('');
+let litresAllowed=pCat.value=='Drinking Water';
+pSizeUnit.querySelector('option[value="L"]').disabled=!litresAllowed;
+if(!litresAllowed)pSizeUnit.value='ml';
+sizeRule.textContent=pCat.value=='Sodas'?t('sodaRule'):pCat.value=='Drinking Water'?t('waterRule'):t('mlRule')}
+function sizeUnitChanged(){if(pCat.value!=='Drinking Water')pSizeUnit.value='ml'}
+const sizeLabel=p=>p.size?p.size+(p.sizeUnit||'ml'):(p.ml||'')+'ml';
+function normalizeProduct(p){
+if(p.cat=='Non-Alcoholic'){p.cat=p.sub=='Soda'?'Sodas':p.sub=='Water'?'Drinking Water':'Other Drinks'}
+if(!p.size&&p.ml){p.size=p.ml;p.sizeUnit='ml'}
+if(p.cat=='Sodas')p.sizeUnit='ml';delete p.barcode;return p}
+function normalizeDB(){
+if(!DB.supplier)DB.supplier={name:'',phone:''};
+if(!DB.payments)DB.payments={till:'',paybill:'',paybillAccount:''};
+DB.products=(DB.products||[]).map(normalizeProduct);
+DB.sales=(DB.sales||[]).map(s=>({...s,pay:s.pay=='M-Pesa'?'M-Pesa Till':s.pay}));
+DB.debts=(DB.debts||[]).map(d=>({...d,draft:d.draft||''}));
+if(!DB.shifts)DB.shifts=[];
+if(!DB.recoveryRequests)DB.recoveryRequests=[];
+if(!DB.recoveries)DB.recoveries=[];
+DB.staff=(DB.staff||[]).map(s=>({
+  ...s,
+  canEditPrices:!!s.canEditPrices,
+canViewReports:!!s.canViewReports,
+canManageShifts:!!s.canManageShifts
+}));
+return DB}
+
+function setLang(l){lang=l;localStorage.ulsLang=l;document.documentElement.lang=l=='sw'?'sw':'en';
+document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
+search.placeholder=t('search');custName.placeholder=t('customerName');custPhone.placeholder=t('customerPhone');
+supplierName.placeholder=t('supplierName');supplierPhone.placeholder=t('supplierPhone');
+pName.placeholder=t('drinkName');pQty.placeholder=t('stockBottles');pCost.placeholder=t('buyingPrice');
+pPrice.placeholder=t('sellingPrice');pReorder.placeholder=t('lowAlert');
+expName.placeholder=t('expense');expAmt.placeholder=t('amount');newBranch.placeholder=t('newBranch');
+sName.placeholder=t('staffName');sPin.placeholder=t('staffPin');dName.placeholder=t('name');
+dPhone.placeholder=t('phone');dAmt.placeholder=t('amount');newPin.placeholder=t('newPin');langSel.value=l;
+fillCategories();if(me){buildNav();render()}}
+
+function initialData(){return{branches:['Meru Town','Makutano'],supplier:{name:'',phone:''},
+payments:{till:'',paybill:'',paybillAccount:''},
+staff:[{id:'admin',name:'Admin',pin:'1234',role:'Admin',branch:'ALL'},
+{id:'s1',name:'Brian',pin:'1111',role:'Staff',branch:'Meru Town'},
+{id:'s2',name:'Faith',pin:'2222',role:'Staff',branch:'Makutano'}],
+products:[
+{id:'1',name:'Tusker Lager',cat:'Alcoholic',sub:'Beer',size:500,sizeUnit:'ml',cost:180,price:250,reorder:12,stock:{'Meru Town':48,'Makutano':36}},
+{id:'2',name:'Guinness',cat:'Alcoholic',sub:'Beer',size:500,sizeUnit:'ml',cost:220,price:300,reorder:12,stock:{'Meru Town':24,'Makutano':10}},
+{id:'3',name:'Smirnoff Vodka',cat:'Alcoholic',sub:'Vodka',size:750,sizeUnit:'ml',cost:1100,price:1500,reorder:4,stock:{'Meru Town':9,'Makutano':6}},
+{id:'4',name:'Johnnie Walker Red',cat:'Alcoholic',sub:'Whisky',size:750,sizeUnit:'ml',cost:2400,price:3200,reorder:3,stock:{'Meru Town':5,'Makutano':2}},
+{id:'5',name:'Gilbeys Gin',cat:'Alcoholic',sub:'Gin',size:350,sizeUnit:'ml',cost:450,price:650,reorder:6,stock:{'Meru Town':14,'Makutano':11}},
+{id:'6',name:'Coca-Cola',cat:'Sodas',sub:'Cola',size:500,sizeUnit:'ml',cost:55,price:80,reorder:24,stock:{'Meru Town':72,'Makutano':60}},
+{id:'7',name:'Fanta Orange',cat:'Sodas',sub:'Orange Soda',size:350,sizeUnit:'ml',cost:45,price:70,reorder:24,stock:{'Meru Town':60,'Makutano':48}},
+{id:'8',name:'Dasani Water',cat:'Drinking Water',sub:'Purified Water',size:500,sizeUnit:'ml',cost:30,price:50,reorder:24,stock:{'Meru Town':96,'Makutano':84}},
+{id:'9',name:'Keringet Water',cat:'Drinking Water',sub:'Mineral Water',size:1,sizeUnit:'L',cost:70,price:100,reorder:12,stock:{'Meru Town':36,'Makutano':24}},
+{id:'10',name:'Minute Maid',cat:'Other Drinks',sub:'Juice',size:400,sizeUnit:'ml',cost:90,price:130,reorder:12,stock:{'Meru Town':20,'Makutano':8}},
+{id:'11',name:'Red Bull',cat:'Other Drinks',sub:'Energy Drink',size:250,sizeUnit:'ml',cost:170,price:250,reorder:12,stock:{'Meru Town':18,'Makutano':15}}],
+sales:[],expenses:[],debts:[],audit:[{t:Date.now(),a:'System initialized',by:'System',branch:'ALL'}]}}
+
+let DB=JSON.parse(localStorage.universalLiquor||'null')||initialData();
+normalizeDB();
+let me=null,cart=[],docRef=null,saveTimer=null,stkPaid=false,stkRef='';
+const $=id=>document.getElementById(id),money=n=>'KSh '+Number(n||0).toLocaleString();
+const isAdmin=()=>me&&me.role=='Admin',myBranches=()=>isAdmin()?DB.branches:[me.branch];
+const payLabel=p=>p=='Debt'?t('debt'):p;
+
+function initFirebase(){
+if(CLIENT_FIREBASE.apiKey.includes('ENTER')){cloudStatus.textContent=t('ready');fillLogin();return}
+try{firebase.initializeApp(CLIENT_FIREBASE);
+docRef=firebase.firestore().collection('liquorStore').doc('main');
+docRef.onSnapshot(async snap=>{
+if(!snap.exists){await docRef.set(DB);return}
+DB=snap.data();normalizeDB();localStorage.universalLiquor=JSON.stringify(DB);
+if(me){let u=DB.staff.find(s=>s.id==me.id);if(u)me=u;render()}
+fillLogin();cloudStatus.textContent=t('connected');
+},e=>{cloudStatus.textContent=e.message;fillLogin()});
+}catch(e){cloudStatus.textContent=e.message;fillLogin()}}
+function save(a){if(a)DB.audit.unshift({t:Date.now(),a,by:me?me.name:'System',branch:me&&!isAdmin()?me.branch:'ALL'});
+localStorage.universalLiquor=JSON.stringify(DB);if(me)render();fillLogin();
+if(docRef){clearTimeout(saveTimer);saveTimer=setTimeout(()=>docRef.set(DB).catch(e=>toast(e.message)),300)}}
+function fillLogin(){let old=loginUser.value;
+loginUser.innerHTML=DB.staff.map(s=>`<option value="${s.id}">${s.name} (${s.role})</option>`).join('');
+if(old)loginUser.value=old}
+function login(){let u=DB.staff.find(s=>s.id==loginUser.value);
+if(!u||u.pin!=loginPin.value)return toast(t('incorrectPin'));
+me=u;$('login').style.display='none';$('app').style.display='block';
+buildNav();save(me.name+' logged in');show(me.role=='Staff'?'pos':'dash')}
+function logout(){save(me.name+' logged out');setTimeout(()=>location.reload(),400)}
+function buildNav(){let p;
+if(me.role=='Staff')p=[['pos',t('sell')]];
+else if(me.role=='Manager'){
+  p=[['dash',t('dashboard')],['pos',t('sell')],['products',t('drinks')]];
+  if(me.canViewReports)p.push(['reports',t('reports')]);
+  p.push(['more',t('more')]);
+}
+else p=[['dash',t('dashboard')],['pos',t('sell')],['products',t('drinks')],['reports',t('reports')],['admin',t('admin')],['more',t('more')]];
+nav.innerHTML=p.map(x=>`<button onclick="show('${x[0]}',this)">${x[1]}</button>`).join('');
+adminLogout.style.display='block';updateSupplierButtons()}
+function show(id,b){if(me.role=='Staff'&&id!=='pos')id='pos';
+if(me.role=='Manager'&&id=='admin')id='dash';
+if(me.role=='Manager'&&id=='reports'&&!me.canViewReports)id='dash';
+document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$(id).classList.add('on');
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));if(b)b.classList.add('on');render()}
+function opts(el){let old=el.value;
+el.innerHTML=(isAdmin()?`<option value="ALL">${t('allBranches')}</option>`:'')+myBranches().map(b=>`<option>${b}</option>`).join('');
+if([...el.options].some(o=>o.value==old))el.value=old}
+const stockOf=(p,b)=>(p.stock&&p.stock[b])||0;
+const visSales=b=>DB.sales.filter(s=>(b=='ALL'||s.branch==b)&&(isAdmin()||s.branch==me.branch));
+function paymentCards(rows){return PAYMENTS.map(m=>{
+let list=rows.filter(s=>s.pay==m);
+return `<div class="card" style="margin:0"><div class="small">${payLabel(m)}</div>
+<div class="big">${money(list.reduce((a,s)=>a+s.total,0))}</div>
+<div class="small">${list.length} ${t('sales')}</div></div>`}).join('')}
+
+function render(){if(!me)return;
+who.textContent=`${me.name} | ${me.role} | ${isAdmin()?t('allBranches'):me.branch}`;
+[dashBranch,auditBranch,pBranch,sBranch,repBranch,dBranch].forEach(opts);
+let b=dashBranch.value||'ALL';
+let today=visSales(b).filter(s=>new Date(s.t).toDateString()==new Date().toDateString());
+let stockVal=0,low=[];
+DB.products.forEach(p=>myBranches().forEach(br=>{if(b=='ALL'||b==br){
+stockVal+=stockOf(p,br)*p.cost;if(stockOf(p,br)<=p.reorder)low.push({p,br,q:stockOf(p,br)})}}));
+stats.innerHTML=[[t('todaySales'),money(today.reduce((a,s)=>a+s.total,0))],
+[t('todayProfit'),money(today.reduce((a,s)=>a+s.profit,0))],
+[t('drinks'),DB.products.length],[t('stockValue'),money(stockVal)]]
+.map(x=>`<div class="card"><div class="small">${x[0]}</div><div class="big">${x[1]}</div></div>`).join('');
+payStats.innerHTML=paymentCards(today);
+posPay.innerHTML=paymentCards(visSales(sellBranch()).filter(s=>new Date(s.t).toDateString()==new Date().toDateString()));
+alerts.innerHTML=low.length?low.map(x=>`<div class="row"><span>${x.p.name} ${sizeLabel(x.p)} <span class="small">${x.br}</span></span><span class="low">${x.q} ${t('bottles')}</span></div>`).join(''):t('stockHealthy');
+prodList.innerHTML=DB.products.map(p=>`<div class="row"><div><b>${p.name} ${sizeLabel(p)}</b>
+<div class="small">${categoryLabel(p.cat)} | ${p.sub} | ${money(p.price)}<br>${myBranches().map(br=>br+': '+stockOf(p,br)).join(' | ')}</div></div>
+<div><button onclick="editP('${p.id}')">${t('edit')}</button>
+${isAdmin()?`<button onclick="delP('${p.id}')">${t('delete')}</button>`:''}</div></div>`).join('');
+renderPOS();renderCart();payChanged();
+branchList.innerHTML=DB.branches.map(br=>`<div class="row"><span>${br}</span><span class="small">${money(visSales(br).reduce((a,s)=>a+s.total,0))} ${t('sales')}</span></div>`).join('');
+staffList.innerHTML=DB.staff.map(s=>`
+<div style="border-bottom:1px solid #E3EBEF;padding:9px 0">
+  <div class="row" style="border:0">
+    <span><b>${s.name}</b> <span class="small">${s.role} | ${s.branch}</span></span>
+    ${s.id!='admin'&&isAdmin()?`<button onclick="delStaff('${s.id}')">${t('remove')}</button>`:''}
+  </div>
+  ${s.role=='Manager'&&isAdmin()?`
+  <label class="small" style="display:flex;gap:8px;align-items:center">
+    <input type="checkbox" style="width:auto" ${s.canEditPrices?'checked':''}
+      onchange="setPermission('${s.id}','canEditPrices',this.checked)">
+    Allow edit prices
+  </label>
+  <label class="small" style="display:flex;gap:8px;align-items:center">
+    <input type="checkbox" style="width:auto" ${s.canViewReports?'checked':''}
+      onchange="setPermission('${s.id}','canViewReports',this.checked)">
+    Allow view reports
+  </label>
+<label class="small" style="display:flex;gap:8px;align-items:center">
+<input type="checkbox" style="width:auto" ${s.canManageShifts?'checked':''}
+onchange="setPermission('${s.id}','canManageShifts',this.checked)">
+Allow manage shifts
+</label>`:''}
+</div>`).join('');
+let oldStaff=historyStaff.value;
+historyStaff.innerHTML=`<option value="">${t('allStaff')}</option>`+DB.staff.map(s=>`<option>${s.name}</option>`).join('');
+historyStaff.value=oldStaff;renderStaffHistory();renderDebts();
+let ab=auditBranch.value||'ALL';
+audit.innerHTML=DB.audit.filter(a=>ab=='ALL'||a.branch==ab||a.branch=='ALL').slice(0,150)
+.map(a=>`<div class="row"><span>${a.a}<br><span class="small">${a.by} | ${a.branch}</span></span>
+<span class="small">${new Date(a.t).toLocaleString()}</span></div>`).join('');
+updateSupplierButtons();updatePaymentInputs();renderShift();renderRecovery()}
+
+function renderStaffHistory(){let name=historyStaff.value;
+let rows=DB.sales.filter(s=>!name||s.staff==name).slice().reverse();
+staffHistory.innerHTML=rows.length?rows.map(s=>`<div class="row">
+<span><b>${s.staff}</b> | ${s.branch}<br><span class="small">${new Date(s.t).toLocaleString()} | ${payLabel(s.pay)}${s.mpesaCode?' | '+s.mpesaCode:''}<br>${(s.items||[]).join('<br>')}</span></span>
+<b>${money(s.total)}</b></div>`).join(''):t('noSales')}
+
+function defaultDraft(d){return lang=='sw'
+?`Habari ${d.name}, salio lako UNIVERSAL LIQUOR STORE ni ${money(d.amt)}. Tafadhali lipa ukiweza. Asante.`
+:`Hello ${d.name}, your balance at UNIVERSAL LIQUOR STORE is ${money(d.amt)}. Kindly settle at your earliest convenience. Thank you.`}
+function debtRows(type){return DB.debts.map((d,i)=>({...d,i})).filter(d=>d.type==type&&!d.paid)}
+function renderDebts(){let debtors=debtRows('Debtor'),creditors=debtRows('Creditor');
+debtorTotal.textContent=money(debtors.reduce((a,d)=>a+d.amt,0));
+creditorTotal.textContent=money(creditors.reduce((a,d)=>a+d.amt,0));
+let html=rows=>rows.length?rows.map(d=>{let phone=String(d.phone||'').replace(/\D/g,'');
+return `<div style="border-bottom:1px solid #E3EBEF;padding:10px 0">
+<div class="row" style="border:0"><span><b>${d.name}</b><br>
+<span class="small">${d.phone||''} | ${d.branch}</span></span><b>${money(d.amt)}</b></div>
+<label class="small">Message draft</label>
+<textarea id="draft${d.i}">${d.draft||defaultDraft(d)}</textarea>
+<button class="mini" onclick="saveDraft(${d.i})">Save Draft</button>
+<a class="mini" style="text-decoration:none;display:inline-block" href="tel:+${phone}">Call</a>
+<button class="mini" onclick="contactDebt(${d.i},'whatsapp')">WhatsApp</button>
+<button class="mini" onclick="contactDebt(${d.i},'sms')">SMS</button>
+<button class="mini" onclick="markPaid(${d.i})">${t('paid')}</button></div>`}).join(''):t('noRecords');
+debtorList.innerHTML=html(debtors);creditorList.innerHTML=html(creditors)}
+function saveDraft(i){DB.debts[i].draft=$('draft'+i).value;save('Saved message draft for '+DB.debts[i].name);toast(t('saved'))}
+function contactDebt(i,channel){let d=DB.debts[i],phone=String(d.phone||'').replace(/\D/g,'');
+let msg=encodeURIComponent($('draft'+i).value||defaultDraft(d));
+DB.debts[i].draft=$('draft'+i).value;save('Contacted '+d.name+' via '+channel);
+open(channel=='sms'?`sms:+${phone}?body=${msg}`:`https://wa.me/${phone}?text=${msg}`)}
+function markPaid(i){DB.debts[i].paid=true;save('Marked paid: '+DB.debts[i].name+' '+money(DB.debts[i].amt))}
+function saveDebt(){if(!isAdmin())return toast(t('adminOnly'));
+let d={name:dName.value,phone:dPhone.value,amt:+dAmt.value,type:dType.value,
+branch:dBranch.value=='ALL'?DB.branches[0]:dBranch.value,paid:false,t:Date.now(),draft:dDraft.value};
+if(!d.draft)d.draft=defaultDraft(d);
+DB.debts.push(d);dName.value=dPhone.value=dAmt.value=dDraft.value='';
+save('Added '+d.type+': '+d.name);toast(t('saved'))}
+
+function saveSupplier(){DB.supplier={name:supplierName.value,phone:supplierPhone.value.replace(/\D/g,'')};
+save('Updated supplier contact');toast(t('saved'))}
+function updateSupplierButtons(){let s=DB.supplier||{};
+if(document.activeElement!==supplierName)supplierName.value=s.name||'';
+if(document.activeElement!==supplierPhone)supplierPhone.value=s.phone||'';
+supplierCall.href=s.phone?'tel:+'+s.phone:'#';supplierWA.href=s.phone?'https://wa.me/'+s.phone:'#'}
+function savePaymentSettings(){DB.payments={till:tillNumber.value.trim(),
+paybill:paybillNumber.value.trim(),paybillAccount:paybillAccount.value.trim()};
+save('Updated Till and Paybill settings');toast(t('saved'))}
+function updatePaymentInputs(){
+if(document.activeElement!==tillNumber)tillNumber.value=DB.payments.till||'';
+if(document.activeElement!==paybillNumber)paybillNumber.value=DB.payments.paybill||'';
+if(document.activeElement!==paybillAccount)paybillAccount.value=DB.payments.paybillAccount||''}
+function orderWA(){let lines=[];DB.products.forEach(p=>myBranches().forEach(br=>{
+if(stockOf(p,br)<=p.reorder)lines.push(`${br}: ${p.name} ${sizeLabel(p)}, ${t('remaining')} ${stockOf(p,br)}`)}));
+let phone=(DB.supplier&&DB.supplier.phone)||'';
+if(!phone)return toast(t('enterSupplier'));
+open('https://wa.me/'+phone+'?text='+encodeURIComponent(t('stockOrder')+'\n'+lines.join('\n')))}
+
+function saveProduct(){if(!pName.value)return toast(t('enterDrink'));
+if(!+pSize.value)return toast(t('enterSize'));
+let br=pBranch.value=='ALL'?myBranches()[0]:pBranch.value;
+let unit=pCat.value=='Drinking Water'?pSizeUnit.value:'ml';
+let p=DB.products.find(x=>x.id==pId.value);if(p&&+pPrice.value!=p.price&&!canEditPrices())return toast('No permission to edit prices');
+if(!p){p={id:Date.now()+'',stock:{}};DB.products.push(p)}
+Object.assign(p,{name:pName.value,cat:pCat.value,sub:pSub.value,size:+pSize.value,sizeUnit:unit,
+cost:+pCost.value,price:+pPrice.value,reorder:+pReorder.value||6});
+delete p.ml;delete p.barcode;p.stock[br]=+pQty.value;
+document.querySelectorAll('#products input').forEach(x=>x.value='');
+save(`Saved ${p.name} ${sizeLabel(p)}, ${br}: ${p.stock[br]} bottles`);toast(t('saved'))}
+function editP(id){let p=normalizeProduct(DB.products.find(x=>x.id==id)),br=myBranches()[0];
+pId.value=p.id;pName.value=p.name;pCat.value=p.cat;categoryChanged();pSub.value=p.sub;
+pSize.value=p.size;pSizeUnit.value=p.sizeUnit||'ml';pBranch.value=br;pQty.value=stockOf(p,br);
+pCost.value=p.cost;pPrice.value=p.price;pReorder.value=p.reorder;scrollTo(0,0)}
+function delP(id){let p=DB.products.find(x=>x.id==id);
+DB.products=DB.products.filter(x=>x.id!=id);save('Removed drink '+(p?p.name:''));toast(t('saved'))}
+const sellBranch=()=>isAdmin()?(dashBranch.value=='ALL'?DB.branches[0]:dashBranch.value):me.branch;
+function renderPOS(){
+  let q=(search.value||'').toLowerCase(),br=sellBranch();
+  let visible=DB.products.filter(p=>
+    (!posCat.value||p.cat==posCat.value)&&
+    (p.name+' '+p.cat+' '+p.sub).toLowerCase().includes(q)
+  );
+  let totalBottles=DB.products.reduce((a,p)=>a+stockOf(p,br),0);
+  let lowItems=DB.products.filter(p=>stockOf(p,br)>0&&stockOf(p,br)<=p.reorder).length;
+  let outItems=DB.products.filter(p=>stockOf(p,br)<=0).length;
+
+  stockTitle.textContent=(lang=='sw'?'Stock ya Sasa':'Current Stock')+' | '+br;
+  stockSummary.innerHTML=[
+    [lang=='sw'?'Jumla ya Chupa':'Total Bottles',totalBottles],
+    [lang=='sw'?'Aina za Vinywaji':'Drink Types',DB.products.length],
+    [lang=='sw'?'Stock Ndogo':'Low Stock',lowItems],
+    [lang=='sw'?'Imeisha':'Out of Stock',outItems]
+  ].map(x=>`<div class="card" style="margin:0">
+    <div class="small">${x[0]}</div><div class="big">${x[1]}</div>
+  </div>`).join('');
+
+  posList.innerHTML=visible.map(p=>{
+    let c=cart.find(x=>x.id==p.id);
+    let qty=stockOf(p,br);
+    let stockText=qty<=0
+      ?(lang=='sw'?'IMEISHA':'OUT OF STOCK')
+      :qty+' '+(lang=='sw'?'chupa zimebaki':'bottles remaining');
+    let stockColor=qty<=0?'#D92D20':qty<=p.reorder?'#B54708':'#027A48';
+
+    return `<div class="row">
+      <div>
+        <b>${p.name} ${sizeLabel(p)}</b>
+        <div class="small">${categoryLabel(p.cat)} | ${p.sub} | ${money(p.price)}</div>
+        <div style="display:inline-block;margin-top:5px;padding:5px 10px;border-radius:20px;background:${stockColor};color:#fff;font-weight:800;font-size:13px">
+          Stock: ${stockText}
+        </div>
+      </div>
+      <span>
+        <button onclick="changeQty('${p.id}',-1)">-</button>
+        <b>${c?c.qty:0}</b>
+        <button onclick="changeQty('${p.id}',1)" ${qty<=0?'disabled style="opacity:.4"':''}>+</button>
+      </span>
+    </div>`;
+  }).join('');
+}
+function changeQty(id,delta){let c=cart.find(x=>x.id==id);
+if(!c&&delta>0)cart.push({id,qty:1});
+else if(c){c.qty+=delta;if(c.qty<=0)cart=cart.filter(x=>x.id!=id)}
+stkPaid=false;stkStatus.textContent='';renderPOS();renderCart()}
+function totals(){let total=0,profit=0;cart.forEach(c=>{let p=DB.products.find(x=>x.id==c.id);
+total+=p.price*c.qty;profit+=(p.price-p.cost)*c.qty});return{total,profit}}
+function renderCart(){$('cart').innerHTML=cart.map(c=>{let p=DB.products.find(x=>x.id==c.id);
+return `<div class="row"><span>${p.name} ${sizeLabel(p)} x${c.qty}</span>
+<span>${money(p.price*c.qty)} <button onclick="changeQty('${p.id}',-1)">-</button>
+<button onclick="changeQty('${p.id}',1)">+</button></span></div>`}).join('')||t('cartEmpty');
+$('total').textContent=t('total')+': '+money(totals().total)}
+function payChanged(){let isMpesa=pay.value=='M-Pesa Till'||pay.value=='Paybill';
+stkBox.style.display=isMpesa?'block':'none';stkPaid=false;stkStatus.textContent='';
+stkInfo.textContent=pay.value=='M-Pesa Till'
+?'Till: '+(DB.payments.till||'not set in Admin Settings')
+:'Paybill: '+(DB.payments.paybill||'not set in Admin Settings')+
+' Account: '+(DB.payments.paybillAccount||'not set')}
+function normalizePhone(p){p=String(p||'').replace(/\D/g,'');
+if(p.startsWith('0'))p='254'+p.slice(1);return p}
+async function sendSTK(){
+if(!cart.length)return toast(t('cartEmpty'));
+let phone=normalizePhone(custPhone.value);
+if(!/^254[17]\d{8}$/.test(phone))return toast('Weka namba sahihi ya mteja, mfano 2547...');
+if(CLIENT_MPESA.stkEndpoint.includes('PROJECT-ID'))
+return toast('STK backend haijawekwa. Weka Firebase Function URL ya client kwanza.');
+stkBtn.disabled=true;stkStatus.textContent='STK Push inatumwa...';
+try{
+let r=await fetch(CLIENT_MPESA.stkEndpoint,{method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({phone,amount:Math.round(totals().total),
+paymentType:pay.value,till:DB.payments.till,paybill:DB.payments.paybill,
+accountReference:pay.value=='Paybill'?DB.payments.paybillAccount:'UNIVERSAL',
+branch:sellBranch(),staff:me.name})});
+let data=await r.json();
+if(!r.ok||!data.checkoutRequestId)throw new Error(data.message||'STK Push failed');
+stkRef=data.checkoutRequestId;
+stkStatus.textContent='Mteja aweke M-Pesa PIN. Inasubiri uthibitisho...';
+for(let i=0;i<30;i++){
+await new Promise(x=>setTimeout(x,3000));
+let s=await fetch(CLIENT_MPESA.statusEndpoint+'?checkoutRequestId='+encodeURIComponent(stkRef));
+let result=await s.json();
+if(result.status=='SUCCESS'){stkPaid=true;stkRef=result.mpesaCode||stkRef;
+stkStatus.textContent='Malipo yamekubaliwa. Code: '+stkRef;break}
+if(result.status=='FAILED')throw new Error(result.message||'Malipo yamekataliwa');
+}
+if(!stkPaid)stkStatus.textContent='Bado haijathibitishwa. Usikamilishe mauzo kabla ya uthibitisho.';
+}catch(e){stkStatus.textContent=e.message;toast(e.message)}
+stkBtn.disabled=false}
+function checkout(){if(!cart.length)return toast(t('cartEmpty'));
+if((pay.value=='M-Pesa Till'||pay.value=='Paybill')&&!stkPaid)
+return toast('Tuma STK Push kwanza na usubiri malipo yakubaliwe.');
+let br=sellBranch(),{total,profit}=totals(),lines=[];
+for(let c of cart){let p=DB.products.find(x=>x.id==c.id);
+if(c.qty>stockOf(p,br))return toast(t('insufficient')+p.name)}
+let cats=[];
+cart.forEach(c=>{let p=DB.products.find(x=>x.id==c.id);p.stock[br]-=c.qty;
+lines.push(`${p.name} ${sizeLabel(p)} x${c.qty} = ${money(p.price*c.qty)}`);
+cats.push({cat:p.cat||p.category||'Other',name:p.name,qty:c.qty,amt:p.price*c.qty})});
+DB.sales.push({t:Date.now(),total,profit,items:lines,cats:cats,pay:pay.value,branch:br,staff:me.name,mpesaCode:stkPaid?stkRef:''});
+if(pay.value=='Debt'){let d={name:custName.value||'Customer',phone:custPhone.value,amt:total,
+type:'Debtor',branch:br,paid:false,t:Date.now(),draft:''};d.draft=defaultDraft(d);DB.debts.push(d)}
+let r=`UNIVERSAL LIQUOR STORE\n${br}\n${t('servedBy')}: ${me.name}\n${new Date().toLocaleString()}\n----------------\n${lines.join('\n')}\n----------------\n${t('total').toUpperCase()}: ${money(total)}\n${payLabel(pay.value)}${stkPaid?'\nM-Pesa Code: '+stkRef:''}\n${t('thankYou')}`;
+cart=[];stkPaid=false;stkRef='';stkStatus.textContent='';
+save(`Sale ${money(total)} at ${br} via ${pay.value}`);
+receiptBox.innerHTML=`<div class="card" style="white-space:pre-line">${r}</div>
+${custPhone.value?`<button class="btn" onclick="open('https://wa.me/${normalizePhone(custPhone.value)}?text='+encodeURIComponent(receiptBox.querySelector('.card').innerText))">${t('sendReceipt')}</button>`:''}`;
+toast(t('saved'))}
+function report(days){if(!canViewReports())return toast(t('adminOnly'));
+let from=Date.now()-days*864e5,b=repBranch.value;
+let s=visSales(b).filter(x=>x.t>=from),e=DB.expenses.filter(x=>x.t>=from&&(b=='ALL'||x.branch==b));
+let rev=s.reduce((a,x)=>a+x.total,0),prof=s.reduce((a,x)=>a+x.profit,0),exp=e.reduce((a,x)=>a+x.amt,0);
+rep.innerHTML=`<div class="grid">${paymentCards(s)}</div>`+
+[[t('branch'),b=='ALL'?t('allBranches'):b],[t('sales'),money(rev)],
+[t('grossProfit'),money(prof)],[t('expenses'),money(exp)],[t('netProfit'),money(prof-exp)]]
+.map(x=>`<div class="row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')+
+`<button class="btn" onclick="print()">${t('printReport')}</button>`}
+function reportByDate(){
+  if(!canViewReports())return toast(t('adminOnly'));
+  if(!repFrom.value||!repTo.value)
+    return toast(lang=='sw'?'Chagua tarehe ya kuanzia na ya kumalizia.':'Select both From Date and To Date.');
+  let from=new Date(repFrom.value+'T00:00:00').getTime();
+  let to=new Date(repTo.value+'T23:59:59').getTime();
+  if(from>to)
+    return toast(lang=='sw'?'Tarehe ya kuanzia haiwezi kuwa baada ya tarehe ya kumalizia.':'From Date cannot be after To Date.');
+  let b=repBranch.value;
+  let s=visSales(b).filter(x=>x.t>=from&&x.t<=to);
+  let e=DB.expenses.filter(x=>x.t>=from&&x.t<=to&&(b=='ALL'||x.branch==b));
+  let rev=s.reduce((a,x)=>a+x.total,0);
+  let prof=s.reduce((a,x)=>a+x.profit,0);
+  let exp=e.reduce((a,x)=>a+x.amt,0);
+  rep.innerHTML=`<div class="grid">${paymentCards(s)}</div>`+
+  [[t('branch'),b=='ALL'?t('allBranches'):b],
+   ['Period',repFrom.value+' to '+repTo.value],
+   [t('sales'),money(rev)],
+   [t('grossProfit'),money(prof)],
+   [t('expenses'),money(exp)],
+   [t('netProfit'),money(prof-exp)]]
+  .map(x=>`<div class="row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')+
+  `<button class="btn" onclick="print()">${t('printReport')}</button>`;
+}
+function togglePin(id,btn){
+  let x=document.getElementById(id);
+  x.type=x.type=='password'?'text':'password';
+  btn.textContent=x.type=='password'?'👁':'🙈';
+}
+function setPermission(id,key,val){
+  if(!isAdmin())return;
+  let s=DB.staff.find(x=>x.id==id);
+  if(!s)return;
+  s[key]=val;
+  save('Permission '+key+' for '+s.name+': '+val);
+  toast(t('saved'));
+}
+function canEditPrices(){
+  return isAdmin()||(me&&me.role=='Manager'&&me.canEditPrices);
+}
+function canViewReports(){
+  return isAdmin()||(me&&me.role=='Manager'&&me.canViewReports);
+}
+function myShift(){
+  return DB.shifts.find(s=>s.staffId==me.id&&!s.end);
+}
+function startShift(){
+  if(myShift())return toast('Shift already started');
+  DB.shifts.push({
+    id:Date.now()+'',
+    staffId:me.id,
+    name:me.name,
+    branch:me.branch,
+    start:Date.now(),
+    end:0
+  });
+  save('Started shift: '+me.name);
+  toast('Shift started');
+}
+function endShift(){
+  let s=myShift();
+  if(!s)return toast('No active shift');
+  s.end=Date.now();
+  save('Ended shift: '+me.name);
+  toast('Shift ended');
+}
+function shiftTotals(x){
+  let end=x.end||Date.now();
+  let sales=DB.sales.filter(a=>a.staff==x.name&&a.branch==x.branch&&a.t>=x.start&&a.t<=end)
+    .reduce((n,a)=>n+(+a.total||0),0);
+  let exp=DB.expenses.filter(a=>a.staff==x.name&&a.branch==x.branch&&a.t>=x.start&&a.t<=end)
+    .reduce((n,a)=>n+(+a.amt||0),0);
+  return{sales:sales,exp:exp,net:sales-exp};
+}
+function approveShift(id){
+  if(!isAdmin()&&me.role!='Manager')return toast(t('adminOnly'));
+  let x=DB.shifts.find(a=>a.id==id);
+  if(!x||!x.end)return;
+  let m=shiftTotals(x);
+  x.approvedBy=me.name;x.approvedAt=Date.now();
+  x.approvedSales=m.sales;x.approvedExp=m.exp;x.approvedNet=m.net;
+  save('Shift approved: '+x.name+' Net '+m.net);
+  toast(t('saved'));
+}
+function renderShift(){
+  if(!window.shiftBox||!me)return;
+  let canApprove=isAdmin()||me.role=='Manager';
+  let cur=shiftStaff.value;
+  shiftStaff.innerHTML='<option value="">All Staff</option>'+
+    DB.staff.map(s=>'<option>'+s.name+'</option>').join('');
+  shiftStaff.value=canApprove?cur:me.name;
+  shiftStaff.disabled=!canApprove;
+  if(!shiftFrom.value)shiftFrom.value=new Date().toISOString().slice(0,10);
+  if(!shiftTo.value)shiftTo.value=shiftFrom.value;
+  let from=new Date(shiftFrom.value+'T00:00:00').getTime();
+  let to=new Date(shiftTo.value+'T23:59:59').getTime();
+  let who=shiftStaff.value;
+  let sales=DB.sales.filter(a=>(!who||a.staff==who)&&a.t>=from&&a.t<=to);
+  let exps=DB.expenses.filter(a=>(!who||a.staff==who)&&a.t>=from&&a.t<=to);
+  let pay={},cat={};
+  sales.forEach(a=>{
+    pay[a.pay||'Other']=(pay[a.pay||'Other']||0)+(+a.total||0);
+    (a.cats||[]).forEach(c=>cat[c.cat]=(cat[c.cat]||0)+(+c.amt||0));
+  });
+  let tot=sales.reduce((n,a)=>n+(+a.total||0),0);
+  let etot=exps.reduce((n,a)=>n+(+a.amt||0),0);
+  let rows=o=>Object.keys(o).map(k=>'<div class="row"><span>'+k+
+    '</span><b>'+o[k].toLocaleString()+'</b></div>').join('')||
+    '<p class="small">None</p>';
+  shiftSummary.innerHTML='<h4>Collected: '+(who||'All Staff')+'</h4>'+
+    '<b>Payment Categories</b>'+rows(pay)+
+    '<b>Sales Categories</b>'+rows(cat)+
+    '<b>Expenses</b>'+(exps.map(a=>'<div class="row"><span>'+a.name+
+    ' ('+a.staff+')</span><b>'+(+a.amt).toLocaleString()+'</b></div>').join('')||
+    '<p class="small">None</p>')+
+    '<div class="row"><span>Total Collected</span><b>'+tot.toLocaleString()+
+    '</b></div><div class="row"><span>Total Expenses</span><b>'+
+    etot.toLocaleString()+'</b></div><div class="row"><span><b>Net</b></span><b>'+
+    (tot-etot).toLocaleString()+'</b></div>';
+  let s=myShift();
+  shiftBox.innerHTML=s
+    ?'Started: '+new Date(s.start).toLocaleString()+
+     '<br><button class="btn" onclick="endShift()">End Shift</button>'
+    :'No active shift<br><button class="btn" onclick="startShift()">Start Shift</button>';
+  let list=DB.shifts.filter(x=>(!who||x.name==who)&&x.start>=from&&x.start<=to);
+  shiftHistory.innerHTML='<h4>Shift History</h4>'+(list.slice(-20).reverse().map(x=>{
+    let m=shiftTotals(x);
+    let status=!x.end?'Active':x.approvedBy
+      ?'Approved by '+x.approvedBy+' - '+new Date(x.approvedAt).toLocaleString()
+      :'Pending approval';
+    return '<div class="row"><span><b>'+x.name+'</b> '+x.branch+'<br>'+
+      'Date: '+new Date(x.start).toLocaleDateString()+'<br>'+
+      'Start: '+new Date(x.start).toLocaleTimeString()+
+      ' End: '+(x.end?new Date(x.end).toLocaleTimeString():'Active')+'<br>'+
+      'Sales: '+m.sales.toLocaleString()+' Expenses: '+m.exp.toLocaleString()+
+      ' <b>Net: '+m.net.toLocaleString()+'</b><br>'+status+'</span>'+
+      (x.end&&!x.approvedBy&&canApprove
+        ?'<button onclick="approveShift(\''+x.id+'\')">Approve</button>':'')+
+      '</div>';
+  }).join('')||'<p class="small">No shifts in this period</p>');
+}
+function forgotPin(){
+  let s=DB.staff.find(x=>x.id==loginUser.value);
+  if(!s)return toast('Select staff first');
+  if(s.id=='admin')return toast('Admin PIN cannot be recovered here');
+  if(DB.recoveryRequests.some(x=>x.staffId==s.id&&x.status=='Pending'))
+    return toast('Request already sent');
+  DB.recoveryRequests.push({
+    id:Date.now()+'',
+    staffId:s.id,
+    name:s.name,
+    branch:s.branch,
+    t:Date.now(),
+    status:'Pending'
+  });
+  save('PIN recovery request: '+s.name);
+  toast('Request sent to Admin');
+}
+function renderRecovery(){
+  if(!me)return;
+  let old=recoveryUser.value;
+  recoveryUser.innerHTML=DB.staff
+    .filter(s=>s.id!='admin')
+    .map(s=>'<option value="'+s.id+'">'+s.name+' ('+s.branch+')</option>')
+    .join('');
+  if(old)recoveryUser.value=old;
+  if(!isAdmin()){
+    recoveryRequests.innerHTML='<p class="small">Admin only</p>';
+    recoveryHistory.innerHTML='';
+    return;
+  }
+  let pending=DB.recoveryRequests.filter(x=>x.status=='Pending');
+  recoveryRequests.innerHTML=pending.map(x=>
+    '<div class="row"><span><b>'+x.name+'</b> '+x.branch+'<br>'+
+    new Date(x.t).toLocaleString()+'</span>'+
+    '<button onclick="rejectRecovery(\''+x.id+'\')">Reject</button></div>'
+  ).join('')||'<p class="small">No pending requests</p>';
+  recoveryHistory.innerHTML=DB.recoveries.slice(-20).reverse().map(x=>
+    '<div class="row"><span>'+x.name+'</span><span>'+
+    new Date(x.t).toLocaleString()+'</span></div>'
+  ).join('')||'<p class="small">No recovery history</p>';
+}
+function saveRecoveryPin(){
+  if(!isAdmin())return toast(t('adminOnly'));
+  let s=DB.staff.find(x=>x.id==recoveryUser.value);
+  let pin=recoveryPin.value.trim();
+  if(!s)return toast('Select staff');
+  if(pin.length<4)return toast(t('pinShort'));
+  s.pin=pin;
+  DB.recoveryRequests.forEach(x=>{
+    if(x.staffId==s.id&&x.status=='Pending')x.status='Approved';
+  });
+  DB.recoveries.push({t:Date.now(),name:s.name,by:me.name});
+  recoveryPin.value='';
+  save('PIN recovery: '+s.name);
+  toast(t('saved'));
+}
+function approveRecovery(id){
+  let r=DB.recoveryRequests.find(x=>x.id==id);
+  let s=DB.staff.find(x=>x.id==r.staffId);
+  if(!r||!s)return;
+  let pin=prompt('Enter new PIN for '+s.name);
+  if(!pin||pin.length<4)return toast(t('pinShort'));
+  s.pin=pin;
+  r.status='Approved';
+  DB.recoveries.push({t:Date.now(),name:s.name,by:me.name});
+  save('Approved PIN recovery: '+s.name);
+  toast(t('saved'));
+}
+function rejectRecovery(id){
+  let r=DB.recoveryRequests.find(x=>x.id==id);
+  if(!r)return;
+  r.status='Rejected';
+  save('Rejected PIN recovery: '+r.name);
+  toast(t('saved'));
+}
+function addExpense(){DB.expenses.push({t:Date.now(),name:expName.value,amt:+expAmt.value,branch:sellBranch(),staff:me.name});
+save('Expense: '+expName.value);toast(t('saved'))}
+function addBranch(){if(!isAdmin())return toast(t('adminOnly'));
+if(newBranch.value&&!DB.branches.includes(newBranch.value)){
+DB.branches.push(newBranch.value);save('Added branch: '+newBranch.value);toast(t('saved'))}}
+function addStaff(){if(!isAdmin())return toast(t('adminOnly'));
+DB.staff.push({id:Date.now()+'',name:sName.value,pin:sPin.value,role:sRole.value,
+branch:sBranch.value=='ALL'?DB.branches[0]:sBranch.value});save('Added staff '+sName.value);toast(t('saved'))}
+function delStaff(id){let s=DB.staff.find(x=>x.id==id);
+DB.staff=DB.staff.filter(x=>x.id!=id);save('Removed staff '+(s?s.name:''));toast(t('saved'))}
+function changePin(){if(newPin.value.length<4)return toast(t('pinShort'));
+me.pin=newPin.value;save(me.name+' changed PIN');toast(t('saved'))}
+
+function downloadFile(name,content,type){let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click()}
+function backupObject(){
+return{
+system:'UNIVERSAL LIQUOR STORE',
+createdAt:new Date().toISOString(),
+data:DB
+};
+}
+function downloadFullBackup(){downloadFile('universal-liquor-store-backup-'+Date.now()+'.json',
+JSON.stringify(backupObject(),null,2),'application/json');save('Downloaded full system backup')}
+async function backupToWhatsApp(){let file=new File([JSON.stringify(backupObject(),null,2)],
+'universal-liquor-store-backup-'+Date.now()+'.json',{type:'application/json'});
+save('Prepared WhatsApp backup');
+if(navigator.canShare&&navigator.canShare({files:[file]}))
+await navigator.share({files:[file],title:'UNIVERSAL LIQUOR STORE Backup'});
+else{downloadFullBackup();
+open('https://wa.me/?text='+encodeURIComponent('UNIVERSAL LIQUOR STORE backup downloaded. Attach the backup file to this chat.'))}}
+function exportCSV(kind){let rows=kind=='sales'
+?[['Date','Branch','Staff','Payment','M-Pesa Code','Total','Profit','Items'],
+...DB.sales.map(s=>[new Date(s.t).toISOString(),s.branch,s.staff,s.pay,s.mpesaCode||'',s.total,s.profit,(s.items||[]).join('; ')])]
+:[['Drink','Category','Type','Size','Unit','Cost','Price','Branch','Sealed Bottles'],
+...DB.products.flatMap(p=>DB.branches.map(br=>[p.name,p.cat,p.sub,p.size,p.sizeUnit,p.cost,p.price,br,stockOf(p,br)]))];
+let csv=rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n');
+downloadFile('universal-liquor-store-'+kind+'-'+Date.now()+'.csv',csv,'text/csv');save('Exported '+kind+' CSV')}
+async function restoreFullBackup(e){if(!isAdmin())return toast(t('adminOnly'));
+if(restorePin.value!==me.pin)return toast(t('incorrectPin'));
+downloadFullBackup();let backup=JSON.parse(await e.target.files[0].text());
+if(backup.system!=='UNIVERSAL LIQUOR STORE'||!backup.data)return toast(t('invalidBackup'));
+DB=backup.data;normalizeDB();save('Restored system backup');toast(t('restoreDone'));
+setTimeout(()=>location.reload(),800)}
+
+setLang(lang);initFirebase();
+function canMgrShift(){return me&&(isAdmin()||me.canManageShifts)}
+function initMgrShifts(){
+ let card=document.getElementById('mgrShiftCard'); if(!card)return;
+ card.style.display=canMgrShift()?'block':'none'; if(!canMgrShift()||card.dataset.ready)return;
+ card.dataset.ready=1;
+ document.getElementById('mgrShiftBranch').innerHTML='<option>All Branches</option>'+DB.branches.map(b=>`<option>${b}</option>`).join('');
+ document.getElementById('mgrShiftDate').value=new Date().toISOString().slice(0,10);
+ document.getElementById('mgrShiftApprovedBy').value=me.name||'';
+ renderMgrShifts();
+}
+function renderMgrShifts(){
+ if(!canMgrShift())return;
+ let br=document.getElementById('mgrShiftBranch').value;
+ let staff=(DB.staff||[]).filter(s=>br=='All Branches'||s.branch==br);
+ document.getElementById('mgrShiftStaff').innerHTML=staff.map(s=>`<option value="${s.id}">${s.name} - ${s.branch||''}</option>`).join('');
+ let list=(DB.shifts||[]).filter(x=>br=='All Branches'||x.branch==br);
+ document.getElementById('mgrShiftList').innerHTML='<h4>Shifts - '+br+'</h4>'+(list.length?list.slice().reverse().map(x=>`<div>${x.date||''} | ${x.staffName||''} | ${x.branch||''} | Net: ${x.net||0} | Approved: ${x.approvedBy||''}</div>`).join(''):'<div>No shifts yet</div>');
+}
+function calcMgrShiftNet(){
+ let v=id=>+document.getElementById(id).value||0;
+ document.getElementById('mgrShiftNet').value=v('mgrShiftCash')+v('mgrShiftMpesa')+v('mgrShiftCardPay')-v('mgrShiftExpenses');
+}
+function saveMgrShift(){
+ if(!canMgrShift())return alert('No permission');
+ let sid=document.getElementById('mgrShiftStaff').value;
+ let st=(DB.staff||[]).find(s=>s.id==sid); if(!st)return alert('Select staff');
+ calcMgrShiftNet();
+ let cats={}; document.querySelectorAll('.mgrCat').forEach(i=>cats[i.dataset.name]=+i.value||0);
+ let v=id=>+document.getElementById(id).value||0;
+ DB.shifts=DB.shifts||[];
+ DB.shifts.push({id:Date.now(),staffId:st.id,staffName:st.name,branch:st.branch,date:document.getElementById('mgrShiftDate').value,categories:cats,cash:v('mgrShiftCash'),mpesa:v('mgrShiftMpesa'),card:v('mgrShiftCardPay'),expenses:v('mgrShiftExpenses'),net:v('mgrShiftNet'),approvedBy:document.getElementById('mgrShiftApprovedBy').value,createdBy:me.name||''});
+ if(typeof save=='function')save(); else if(typeof saveDB=='function')saveDB();
+ renderMgrShifts(); alert('Shift saved');
+}
+setInterval(initMgrShifts,1000);
+setInterval(()=>{
+ if(!me)return;
+ let ok=isAdmin()||me.canEditPrices;
+ document.querySelectorAll('input').forEach(i=>{
+  let p=(i.placeholder||'').toLowerCase();
+  if(p.includes('buying price')||p.includes('selling price')){
+   i.disabled=!ok;
+   i.title=ok?'':'Admin has not permitted you to edit prices';
+  }
+ });
+ document.querySelectorAll('button').forEach(b=>{
+  if(b.textContent.trim()=='Edit')b.style.display=ok?'':'none';
+ });
+},500);
+setInterval(()=>{
+ if(!me)return;
+ let ok=isAdmin()||me.canEditPrices;
+ document.querySelectorAll('h1,h2,h3,h4,div').forEach(e=>{
+  if(e.children.length==0&&e.textContent.trim()=='Add Drink'){
+   e.parentElement.style.display=ok?'':'none';
+  }
+ });
+},500);
+setInterval(()=>{
+ if(!me)return;
+ let u=(DB.users||[]).find(x=>x.id==me.id)||me;
+ let ok=isAdmin()||u.canEditPrices||u.canEditPrice||u.editPrices;
+ document.querySelectorAll('input').forEach(i=>{
+  let p=(i.placeholder||'').toLowerCase();
+  if(p.includes('buying price')||p.includes('selling price'))i.disabled=!ok;
+ });
+ document.querySelectorAll('button').forEach(b=>{
+  if(b.textContent.trim()=='Edit')b.style.display=ok?'':'none';
+ });
+ document.querySelectorAll('h1,h2,h3,h4,div').forEach(e=>{
+  if(e.children.length==0&&e.textContent.trim()=='Add Drink')
+   e.parentElement.style.display=ok?'':'none';
+ });
+},500);
+setInterval(()=>{
+ if(!me||!document.getElementById('stockSummary'))return;
+ let br=sellBranch(),groups={};
+ DB.products.forEach(p=>{
+  let c=categoryLabel(p.cat);
+  (groups[c]=groups[c]||[]).push(p);
+ });
+ let html=Object.keys(groups).sort().map(c=>{
+  let rows=groups[c]
+   .sort((a,b)=>(a.name+sizeLabel(a)).localeCompare(b.name+sizeLabel(b)))
+   .map(p=>{
+    let s=stockOf(p,br);
+    return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #333">
+      <span>${p.name} ${sizeLabel(p)}</span>
+      <b style="color:${s<=p.reorder?'#ff5252':'inherit'}">${s} bottles</b>
+    </div>`;
+   }).join('');
+  return `<div style="margin:14px 0"><h3>${c}</h3>${rows}</div>`;
+ }).join('');
+ if(stockSummary.dataset.html!=html){
+  stockSummary.dataset.html=html;
+  stockSummary.innerHTML=html;
+ }
+},500);
+setInterval(()=>{
+ if(!me||isAdmin()||document.getElementById('staffExp'))return;
+ let s=document.getElementById('stockSummary');
+ if(!s)return;
+ s.insertAdjacentHTML('afterend',`
+ <div id="staffExp" style="margin:16px 0">
+  <h3>Expenses</h3>
+  <input id="staffExpName" placeholder="Expense">
+  <input id="staffExpAmt" type="number" placeholder="Amount">
+  <button onclick="addStaffExpense()">Save Expense</button>
+  <div id="staffExpList"></div>
+ </div>`);
+},500);
+
+function addStaffExpense(){
+ if(!staffExpName.value||+staffExpAmt.value<=0)
+  return toast('Enter expense and amount');
+ DB.expenses.push({
+  t:Date.now(),
+  name:staffExpName.value,
+  amt:+staffExpAmt.value,
+  branch:sellBranch(),
+  staff:me.name
+ });
+ save('Expense: '+staffExpName.value);
+ staffExpName.value='';
+ staffExpAmt.value='';
+ toast(t('saved'));
+}
+
+setInterval(()=>{
+ let el=document.getElementById('staffExpList');
+ if(!el||!me)return;
+ let today=new Date().toDateString();
+ let html=DB.expenses
+  .filter(a=>a.staff==me.name&&new Date(a.t).toDateString()==today)
+  .map(a=>`<div style="display:flex;justify-content:space-between;padding:6px 0">
+    <span>${a.name} - ${a.staff}</span><b>KSh ${a.amt}</b></div>`)
+  .join('');
+ if(el.dataset.html!=html){el.dataset.html=html;el.innerHTML=html;}
+},500);
+function branchNames(){
+ let b=[];
+ if(Array.isArray(DB.branches))DB.branches.forEach(x=>b.push(x.name||x));
+ DB.products.forEach(p=>Object.keys(p.stock||{}).forEach(x=>b.push(x)));
+ DB.sales.forEach(a=>a.branch&&b.push(a.branch));
+ DB.expenses.forEach(a=>a.branch&&b.push(a.branch));
+ return [...new Set(b)];
+}
+
+setInterval(()=>{
+ if(!me||!isAdmin()||document.getElementById('branchReportsBtn'))return;
+ let btn=document.querySelector('button[onclick="addExpense()"]');
+ if(!btn)return;
+ btn.parentElement.insertAdjacentHTML('beforebegin',`
+ <div style="margin:16px 0">
+  <button id="branchReportsBtn" onclick="toggleBranchReports()">Branch Reports</button>
+  <div id="branchReports" style="display:none;margin-top:12px">
+   <select id="brReportBranch" onchange="renderBranchReport()"></select>
+   <select id="brReportPeriod" onchange="renderBranchReport()">
+    <option value="today">Today</option>
+    <option value="all">All Time</option>
+   </select>
+   <div id="brReportBody"></div>
+  </div>
+ </div>`);
+ brReportBranch.innerHTML=branchNames()
+  .map(b=>`<option value="${b}">${b}</option>`).join('');
+ renderBranchReport();
+},500);
+
+function toggleBranchReports(){
+ branchReports.style.display=
+  branchReports.style.display=='none'?'block':'none';
+ renderBranchReport();
+}
+
+function renderBranchReport(){
+ if(!document.getElementById('brReportBody'))return;
+ let br=brReportBranch.value;
+ let today=new Date().toDateString();
+ let inPeriod=a=>brReportPeriod.value=='all'||
+  new Date(a.t).toDateString()==today;
+ let sales=DB.sales.filter(a=>a.branch==br&&inPeriod(a));
+ let exps=DB.expenses.filter(a=>a.branch==br&&inPeriod(a));
+ let totalSales=sales.reduce((s,a)=>s+(+a.total||0),0);
+ let gross=sales.reduce((s,a)=>s+(+a.profit||0),0);
+ let totalExp=exps.reduce((s,a)=>s+(+a.amt||0),0);
+ let stock=DB.products
+  .map(p=>({name:p.name+(typeof sizeLabel=='function'?' '+sizeLabel(p):''),
+            qty:(p.stock&&p.stock[br])||0}))
+  .filter(p=>p.qty>0);
+
+ brReportBody.innerHTML=`
+  <h3>${br}</h3>
+  <p>Branch Sales: <b>KSh ${totalSales.toLocaleString()}</b></p>
+  <p>Gross Profit: <b>KSh ${gross.toLocaleString()}</b></p>
+  <p>Expenses: <b>KSh ${totalExp.toLocaleString()}</b></p>
+  <p>Net Profit: <b>KSh ${(gross-totalExp).toLocaleString()}</b></p>
+
+  <h3>Expenses</h3>
+  ${exps.length?exps.slice().sort((a,b)=>b.t-a.t).map(a=>`
+   <div style="display:flex;justify-content:space-between;padding:6px 0">
+    <span>${a.name}<br><small>Recorded by: ${a.staff||'Admin'} |
+    ${new Date(a.t).toLocaleString()}</small></span>
+    <b>KSh ${(+a.amt).toLocaleString()}</b>
+   </div>`).join(''):'<p>No expenses</p>'}
+
+  <h3>Branch Stock</h3>
+  ${stock.length?stock.map(p=>`
+   <div style="display:flex;justify-content:space-between;padding:6px 0">
+    <span>${p.name}</span><b>${p.qty}</b>
+   </div>`).join(''):'<p>No stock</p>'}`;
+}
+setInterval(()=>{
+ let card=document.getElementById('mgrShiftCard');
+ if(!card||!me)return;
+ if(isAdmin()){
+  let old=[...document.querySelectorAll('h1,h2,h3')]
+   .find(e=>e.textContent.trim()=='Shift Management');
+  if(old){
+   let oldCard=old.parentElement;
+   if(card.nextElementSibling!=oldCard)
+    oldCard.parentElement.insertBefore(card,oldCard);
+   oldCard.style.display='none';
+  }
+  card.style.display='block';
+  if(typeof initMgrShifts=='function')initMgrShifts();
+  let ap=document.getElementById('mgrShiftApprovedBy');
+  if(ap&&document.activeElement!=ap)ap.value=me.name||'';
+ }else if(me.canManageShifts){
+  let dash=document.getElementById('dash');
+  if(dash&&card.parentElement!=dash)dash.appendChild(card);
+ }
+},500);
+setInterval(()=>{
+ let sel=document.getElementById('auditBranch');
+ if(!sel||document.getElementById('auditSearch'))return;
+ sel.insertAdjacentHTML('beforebegin',`
+  <input id="auditSearch" placeholder="Search staff name"
+   oninput="renderAuditFilter()">
+  <input id="auditDate" type="date" onchange="renderAuditFilter()">
+  <select id="auditSort" onchange="renderAuditFilter()">
+   <option value="new">Newest First</option>
+   <option value="old">Oldest First</option>
+   <option value="az">Staff A-Z</option>
+   <option value="za">Staff Z-A</option>
+  </select>`);
+ sel.addEventListener('change',()=>setTimeout(renderAuditFilter,50));
+ renderAuditFilter();
+},500);
+
+function trimAudit(){
+ if(!DB.audit)return;
+ let seen={},keep=[];
+ for(let i=DB.audit.length-1;i>=0;i--){
+  let b=DB.audit[i].branch||'ALL';
+  seen[b]=(seen[b]||0)+1;
+  if(seen[b]<=1000)keep.push(DB.audit[i]);
+ }
+ keep.reverse();
+ if(keep.length!=DB.audit.length){
+  DB.audit=keep;
+  save();
+ }
+}
+setInterval(trimAudit,2000);
+
+function renderAuditFilter(){
+ let box=document.getElementById('audit');
+ if(!box||!DB.audit)return;
+ trimAudit();
+ let q=(document.getElementById('auditSearch')?.value||'').toLowerCase();
+ let date=document.getElementById('auditDate')?.value||'';
+ let sort=document.getElementById('auditSort')?.value||'new';
+ let br=document.getElementById('auditBranch')?.value||'';
+
+ let rows=DB.audit.filter(a=>{
+  if(br&&br!='ALL'&&a.branch!=br)return false;
+  if(q&&!(a.by||'').toLowerCase().includes(q)&&
+        !(a.a||'').toLowerCase().includes(q))return false;
+  if(date){
+   let d=new Date(a.t);
+   let s=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+
+         '-'+String(d.getDate()).padStart(2,'0');
+   if(s!=date)return false;
+  }
+  return true;
+ });
+
+ if(sort=='new')rows.sort((a,b)=>b.t-a.t);
+ if(sort=='old')rows.sort((a,b)=>a.t-b.t);
+ if(sort=='az')rows.sort((a,b)=>(a.by||'').localeCompare(b.by||''));
+ if(sort=='za')rows.sort((a,b)=>(b.by||'').localeCompare(a.by||''));
+
+ box.innerHTML='<p>'+rows.length+' records</p>'+rows.slice(0,200).map(a=>`
+  <div style="padding:6px 0;border-bottom:1px solid #333">
+   <b>${a.by||''}</b> | ${a.branch||''}<br>
+   ${a.a||''}<br>
+   <small>${new Date(a.t).toLocaleString()}</small>
+  </div>`).join('');
+}
+setInterval(()=>{
+ if(document.getElementById('auditSearch'))renderAuditFilter();
+},3000);
+setInterval(()=>{
+ document.querySelectorAll('button').forEach(b=>{
+  if(b.textContent.trim()=='Admin'&&
+     (b.getAttribute('onclick')||'').includes('admin'))
+   b.textContent='Admin Settings';
+ });
+},500);
+</script></body></html>
