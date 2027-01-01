@@ -1751,11 +1751,11 @@ setInterval(()=>{
  let m=mins();
  if(!m||locked)return;
  if(Date.now()-last>=m*60000){
-  locked=false;
+  locked=true;
   let o=document.createElement('div');
   o.style.cssText='position:fixed;inset:0;background:#111;color:#fff;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:sans-serif';
   o.innerHTML='<h2>Locked</h2><button style="padding:12px 28px;font-size:16px">Unlock</button>';
-  o.querySelector('button').onclick=()=>{o.remove();locked=true;last=Date.now()};
+  o.querySelector('button').onclick=()=>{o.remove();locked=false;last=Date.now()};
   document.body.appendChild(o);
  }
 },1000);
@@ -1766,8 +1766,17 @@ setInterval(function(){
  let c=document.getElementById('advCard');
  if(c)c.style.display=ADVANCED_SETTINGS?'':'none';
 },300);
-</script><style>
-div:has(>.switch){display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important}
-div:has(>.switch)>*:first-child{min-width:0!important}
-.switch{flex:0 0 auto!important;margin-left:auto!important}
-</style></body></html>
+</script><script>
+(function(){
+ let h=[...document.querySelectorAll('h1,h2,h3,h4')].find(x=>x.textContent.trim()==='M-Pesa STK Push Settings');
+ if(!h||document.getElementById('mpesaToggleRow'))return;
+ let card=h.closest('.card')||h.parentElement;
+ ['eTIMS','M-Pesa STK Push'].forEach(function(name){
+  let row=document.createElement('div');
+  row.id=name==='eTIMS'?'etimsToggleRow':'mpesaToggleRow';
+  row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid #e5e7eb;font-size:17px;color:#374151';
+  row.innerHTML='<span>'+name+'</span><label class="switch"><input type="checkbox"><span></span></label>';
+  card.parentNode.insertBefore(row,card);
+ });
+})();
+</script></body></html>
