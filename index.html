@@ -195,8 +195,6 @@ footer{text-align:center;padding:18px 12px 86px;color:var(--muted);font-size:13p
 <div id="shiftBox"></div>
 <div id="shiftSummary"></div>
 <div id="shiftHistory"></div></div>
-<div class="small" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">Auto Lock<label class="switch"><input type="checkbox" onchange="autoLockBody.style.display=this.checked?'block':'none'"><span></span></label></div><div id="autoLockBody" style="display:none"><label class="small">Auto-lock minutes (0 = off)</label><input id="autoLockMins" type="number" min="0" onchange="localStorage.autoLockMins=this.value" value="20"></div><script>autoLockMins.value=localStorage.autoLockMins||20
-</script>
 <div class="small" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">Supplier Details <label class="switch"><input type="checkbox" onchange="supplierBox.style.display=this.checked?'block':'none'"><span></span></label></div>
 <div id="supplierBox" style="display:none">
 <input id="supplierName"><input id="supplierPhone" placeholder="2547...">
@@ -467,8 +465,7 @@ if(!u||u.pin!=loginPin.value)return toast(t('incorrectPin'));
 me=u;$('login').style.display='none';$('app').style.display='block';
 buildNav();save(me.name+' logged in');show(me.role=='Staff'?'pos':'dash');resetAutoLock()}
 function logout(){save(me.name+' logged out');setTimeout(()=>location.reload(),400)}
-let autoLockTimer;function resetAutoLock(){clearTimeout(autoLockTimer);let m=DB.adminFeatures?DB.adminFeatures.autoLockMins:20;if(!me||!m)return;autoLockTimer=setTimeout(()=>{toast('Auto-locked');logout();},m*60000);}
-['click','keydown','touchstart'].forEach(e=>document.addEventListener(e,()=>{if(me)resetAutoLock();}));
+function resetAutoLock(){}
 function buildNav(){let p;
 if(me.role=='Staff')p=[['pos',t('sell')]];
 else if(me.role=='Manager'){
@@ -514,7 +511,7 @@ prodList.innerHTML=DB.products.map(p=>`<div class="row"><div><b>${p.name} ${size
 <div><button onclick="editP('${p.id}')">${t('edit')}</button>
 ${isAdmin()?`<button onclick="delP('${p.id}')">${t('delete')}</button>`:''}</div></div>`).join('');
 renderPOS();renderCart();payChanged();
-let af=DB.adminFeatures;if(af&&!['autoLockMins','reorderMsg'].includes(document.activeElement.id)){autoLockMins.value=af.autoLockMins;reorderMsg.value=af.reorderMsg;featSplit.checked=af.split;featBarcode.checked=af.barcode; featTransfer.checked=af.transfer;featReturn.checked=af.returns;}
+let af=DB.adminFeatures;if(af&&!['reorderMsg'].includes(document.activeElement.id)){reorderMsg.value=af.reorderMsg;featSplit.checked=af.split;featBarcode.checked=af.barcode; featTransfer.checked=af.transfer;featReturn.checked=af.returns;}
 branchList.innerHTML=DB.branches.map((br,i)=>`<div class="row"><span>${br}</span><span class="small">${money(visSales(br).reduce((a,s)=>a+s.total,0))} ${t('sales')}</span>${isAdmin()?`<span><button onclick="editBranch(DB.branches[${i}])">${t('edit')}</button> <button onclick="removeBranch(DB.branches[${i}])">${t('remove')}</button></span>`:''}</div>`).join('');
 staffList.innerHTML=DB.staff.map(s=>`
 <div style="border-bottom:1px solid #E3EBEF;padding:9px 0">
@@ -1715,7 +1712,7 @@ lab.innerHTML='<input type="checkbox"><span></span>';
 lab.querySelector('input').onchange=function(){
 body.style.display=this.checked?'block':'none'};
 head.appendChild(lab);
-c.appendChild(head);c.appendChild(body);h.style.cssText='margin:10px 0;font-size:14px;font-weight:normal';var host=document.querySelector('#admin .card');if(host&&host!==c){c.classList.remove('card');host.appendChild(c);}var pb=document.getElementById('passwordBody');if(pb&&host&&pb.parentElement.parentElement!==host){pb.parentElement.classList.remove('card');host.appendChild(pb.parentElement);}
+c.appendChild(head);c.appendChild(body);h.style.cssText='margin:10px 0;font-size:14px;font-weight:normal';var host=document.querySelector('#admin .card');if(host&&host!==c&&(c.closest('#admin')||h.textContent.indexOf('M-Pesa')===0||h.textContent.indexOf('eTIMS')===0)){c.classList.remove('card');host.appendChild(c);}var pb=document.getElementById('passwordBody');if(pb&&host&&pb.parentElement.parentElement!==host){pb.parentElement.classList.remove('card');host.appendChild(pb.parentElement);}
 });
 },50);
 </script><script>
@@ -1734,36 +1731,5 @@ function autoLabels(){
   });
 }
 window.addEventListener('load',function(){setTimeout(autoLabels,800);});
-setInterval(autoLabels,1500);
-</script><script>
-(function(){
-let last=Date.now(),locked=false;
-['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,()=>last=Date.now(),true));
-function mins(){
- let all=[...document.querySelectorAll('label,div,p,span')];
- let lab=all.find(x=>x.children.length===0&&/Auto-lock minutes/i.test(x.textContent));
- if(!lab)return 5;
- let inp=[...document.querySelectorAll('input')].find(i=>lab.compareDocumentPosition(i)&Node.DOCUMENT_POSITION_FOLLOWING);
- let v=parseFloat(inp?inp.value:5);
- return isNaN(v)?5:v;
-}
-setInterval(()=>{
- let m=mins();
- if(!m||locked)return;
- if(Date.now()-last>=m*60000){
-  locked=true;
-  let o=document.createElement('div');
-  o.style.cssText='position:fixed;inset:0;background:#111;color:#fff;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:sans-serif';
-  o.innerHTML='<h2>Locked</h2><button style="padding:12px 28px;font-size:16px">Unlock</button>';
-  o.querySelector('button').onclick=()=>{o.remove();locked=false;last=Date.now()};
-  document.body.appendChild(o);
- }
-},1000);
-})();
-</script><script>
-const ADVANCED_SETTINGS=true;
-setInterval(function(){
- let c=document.getElementById('advCard');
- if(c)c.style.display=ADVANCED_SETTINGS?'':'none';
-},300);
+setInterval(autoLabels,1500)
 </script></body></html>
