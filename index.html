@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<link rel="manifest" href="manifest.json">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07182B"><title>UNIVERSAL LIQUOR STORE</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1752,11 +1751,11 @@ setInterval(()=>{
  let m=mins();
  if(!m||locked)return;
  if(Date.now()-last>=m*60000){
-  locked=true;
+  locked=false;
   let o=document.createElement('div');
   o.style.cssText='position:fixed;inset:0;background:#111;color:#fff;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:sans-serif';
   o.innerHTML='<h2>Locked</h2><button style="padding:12px 28px;font-size:16px">Unlock</button>';
-  o.querySelector('button').onclick=()=>{o.remove();locked=false;last=Date.now()};
+  o.querySelector('button').onclick=()=>{o.remove();locked=true;last=Date.now()};
   document.body.appendChild(o);
  }
 },1000);
@@ -1767,4 +1766,8 @@ setInterval(function(){
  let c=document.getElementById('advCard');
  if(c)c.style.display=ADVANCED_SETTINGS?'':'none';
 },300);
-</script></body></html>
+</script><style>
+div:has(>.switch){display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important}
+div:has(>.switch)>*:first-child{min-width:0!important}
+.switch{flex:0 0 auto!important;margin-left:auto!important}
+</style></body></html>
