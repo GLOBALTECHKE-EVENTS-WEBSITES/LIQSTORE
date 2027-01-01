@@ -1692,7 +1692,7 @@ var st=document.createElement('style');st.textContent='#more .card .card{border:
 var cards=[...document.querySelectorAll('#more>.card')];var bc=cards.find(c=>c.querySelector(':scope>h3')&&c.querySelector(':scope>h3').textContent.trim().startsWith('Breakage'));var oc=cards.find(c=>c!==bc&&c.querySelector('.card'));if(bc&&oc)oc.insertBefore(bc,oc.firstChild);
 [...document.querySelectorAll('#more>.card>h3')].forEach(h=>{var w=document.createElement('div');w.className='card';h.parentElement.insertBefore(w,h);w.appendChild(h);while(w.nextSibling&&w.nextSibling.tagName!='H3'&&!(w.nextSibling.classList&&w.nextSibling.classList.contains('card')))w.appendChild(w.nextSibling)});
 var titles=['Breakage / Stock Damaged','Returned Item','Settings','Backup Center','Audit Log','Auto Lock','Staff Management','Shift Management','Password Management','Debt Management','Business Profile','M-Pesa STK Push Settings','eTIMS Settings','Advanced Settings'];
-document.querySelectorAll('.card,#admin .ulsRow').forEach(function(c){
+document.querySelectorAll('.card,#admin .ulsRow,#mpesaCard,#etimsCard').forEach(function(c){
 if(c.dataset.ulsTog)return;
 var h=c.querySelector(':scope > h3');
 if(!h)return;
