@@ -47,15 +47,15 @@ footer{text-align:center;padding:18px 12px 86px;color:var(--muted);font-size:13p
 <p class="small" data-i18n="subtitle"></p><p class="small" id="cloudStatus"></p>
 <div class="lang"><button class="btn" onclick="setLang('en')">English</button>
 <button class="btn o" onclick="setLang('sw')">Kiswahili</button></div>
-<select id="loginUser"></select>
-<div style="display:flex;gap:6px">
-<input id="loginPin" type="password" inputmode="numeric" placeholder="PIN">
-<button type="button" class="mini" onclick="togglePin('loginPin',this)">👁️</button>
+<label>Select user</label><select id="loginUser"></select>
+<label style="display:block">Pin</label><div style="position:relative">
+<input id="loginPin" type="password" inputmode="numeric" style="width:100%;padding-right:52px;box-sizing:border-box">
+<button type="button" class="mini" style="position:absolute;right:8px;top:50%;transform:translateY(-50%)" onclick="togglePin('loginPin',this)">👁</button>
 </div>
 <label class="small" style="display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0">
 <input id="rememberMe" type="checkbox" style="width:auto"> Remember Me
 </label>
-<button class="btn o" onclick="login()" data-i18n="login"></button>
+<button class="btn" onclick="login()" data-i18n="login"></button>
 <button type="button" onclick="forgotPin()" style="background:none;border:0;color:#AFFF00;font-weight:800;margin-top:8px">Forgot Password?</button>
 </div></div>
 <div id="app" style="display:none">
@@ -72,7 +72,7 @@ footer{text-align:center;padding:18px 12px 86px;color:var(--muted);font-size:13p
 </div>
 </div>
 <section class="page" id="dash"><select id="dashBranch" onchange="render()"></select>
-<div class="grid" id="stats"></div><div class="card" id="mgrShiftCard" style="display:none">
+<div class="grid" id="stats"></div><div id="mgrShiftCard" style="display:none">
 <h3>Shift Management - All Branches</h3>
 <label>Branch</label>
 <select id="mgrShiftBranch" onchange="renderMgrShifts()"></select>
@@ -144,21 +144,20 @@ footer{text-align:center;padding:18px 12px 86px;color:var(--muted);font-size:13p
 <button class="btn" onclick="whatsappReceipt()">Send Receipt to WhatsApp</button>
 <button class="btn" onclick="printBluetooth()">Print via Bluetooth</button>
 <div id="receiptBox"></div></div></section>
-<section class="page" id="products"><div class="card"><h3 data-i18n="addDrink"></h3>
+<section class="page" id="products"><div class="card"><h3 data-i18n="addProduct"></h3>
 <input id="pId" type="hidden"><input id="pName">
 <label class="small" data-i18n="category"></label>
 <select id="pCat" onchange="categoryChanged()"></select>
-<label class="small" data-i18n="drinkType"></label><select id="pSub"></select>
-<label class="small" data-i18n="bottleSize"></label>
-<div class="two"><input id="pSize" type="number" step="any" placeholder="500">
-<select id="pSizeUnit" onchange="sizeUnitChanged()">
+<label class="small">Subcategory</label><select id="pSub"></select>
+<div class="two"><label class="small" data-i18n="productSize"></label><label class="small">Units of sale</label></div>
+<div class="two"><input id="pSize" type="number"><select id="pSizeUnit" onchange="sizeUnitChanged()">
 <option value="ml">Millilitres (ml)</option><option value="L">Litres (L)</option>
 </select></div>
 <p class="small" id="sizeRule"></p>
 <select id="pBranch"></select>
 <input id="pQty" type="number"><input id="pCost" type="number"><input id="pPrice" type="number">
 <input id="pReorder" type="number"><input id="pBarcode" placeholder="Barcode (scan or type)"><button class="btn" onclick="scanBarcode('product')">📷 Scan barcode</button>
-<button class="btn o" onclick="saveProduct()" data-i18n="saveDrink"></button></div>
+<button class="btn o" onclick="saveProduct()" data-i18n="saveProduct"></button></div>
 <div class="card"><h3 data-i18n="inventory"></h3><div id="prodList"></div></div></section>
 <section class="page" id="reports"><div class="card"><h3 data-i18n="reports"></h3>
 <select id="repBranch"></select>
@@ -182,39 +181,7 @@ footer{text-align:center;padding:18px 12px 86px;color:var(--muted);font-size:13p
 <button class="btn o" onclick="addExpense()" data-i18n="saveExpense"></button></div></section>
 <section class="page" id="admin">
 <div class="card"><h3>Admin Settings</h3>
-<div class="small" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">Supplier Details <label class="switch"><input type="checkbox" onchange="supplierBox.style.display=this.checked?'block':'none'"><span></span></label></div>
-<div id="supplierBox" style="display:none">
-<input id="supplierName"><input id="supplierPhone" placeholder="2547...">
-<label class="small">Reorder message</label><textarea id="reorderMsg">Hello, please supply the following items:</textarea>
-<button class="btn" onclick="saveSupplier()" data-i18n="saveSupplier"></button>
-</div>
-<div class="small" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">Payment Methods <label class="switch"><input type="checkbox" onchange="paymentBox.style.display=this.checked?'block':'none'"><span></span></label></div>
-<div id="paymentBox" style="display:none">
-<label class="small">M-Pesa Till Number</label><input id="tillNumber">
-<label class="small">Paybill Number</label><input id="paybillNumber">
-<label class="small">Paybill Account</label><input id="paybillAccount">
-<label><input type="checkbox" id="featSplit" checked> Split payment</label>
-<label><input type="checkbox" id="featBarcode" checked> Barcode scan</label>
-<label><input type="checkbox" id="featReturn" checked> Order return</label>
-<button class="btn o" onclick="savePaymentSettings()">Save Payment Settings</button>
-</div>
-<div class="small" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">My Branches <label class="switch"><input type="checkbox" onchange="branchBox.style.display=this.checked?'block':'none'"><span></span></label></div>
-<div id="branchBox" style="display:none">
-<input id="newBranch">
-<button class="btn o" onclick="addBranch()" data-i18n="addBranch"></button>
-<div id="branchList"></div><div style="display:flex;justify-content:space-between;align-items:center"><b>Branch transfer</b><label class="switch"><input type="checkbox" id="featTransfer" checked onchange="saveAdminFeatures();trToggle()"><span></span></label></div><div id="trBox" style="display:none"><label>Transfer from</label><select id="trFrom" onchange="fillTrItems()"></select><label>Category</label><select id="trCat" onchange="fillTrSubs()"></select><label>Type</label><select id="trSub" onchange="fillTrItems()"></select><label>Item</label><select id="trItem"></select><label>Quantity</label><input id="trQty" type="number" min="1" value="1"><button onclick="addTr()">+ Add item</button><div id="trList"></div><label>Transfer to</label><select id="trTo"></select><button onclick="confirmTr()">Confirm transfer</button></div>
-</div></div><div class="card"><h3>Admin Features</h3>
-<label class="small">Auto-lock minutes (0 = off)</label><input id="autoLockMins" type="number" min="0" value="5">
-<label><input type="checkbox" id="featBreakage" checked> Breakage / wastage</label>
-<button class="btn o" onclick="saveAdminFeatures()">Save Admin Features</button></div>
-<div class="card"><h3 data-i18n="staffManagement"></h3>
-<input id="sName"><input id="sPin" type="password" inputmode="numeric">
-<select id="sBranch"></select>
-<select id="sRole"><option>Staff</option><option>Manager</option></select>
-<button class="btn o" onclick="addStaff()" data-i18n="addStaff"></button><div id="staffList"></div></div>
-<div class="card"><h3 data-i18n="staffHistory"></h3>
-<select id="historyStaff" onchange="renderStaffHistory()"></select><div id="staffHistory"></div></div>
-<div class="card"><h3>Shift Management</h3>
+<div class="small" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0"><span>Shift Management</span><label class="switch"><input type="checkbox" id="shiftMgmtToggle" onchange="document.getElementById('mgrShiftCard').style.display=this.checked?'block':'none';document.getElementById('shiftMgmtCard').style.display=this.checked?'block':'none';if(this.checked)initMgrShifts()"><span></span></label></div><div id="shiftMgmtCard" style="display:none">
 <label class="small">Select Staff</label>
 <select id="shiftStaff" onchange="renderShift()"></select>
 <label class="small">From Date</label>
@@ -228,7 +195,47 @@ footer{text-align:center;padding:18px 12px 86px;color:var(--muted);font-size:13p
 <div id="shiftBox"></div>
 <div id="shiftSummary"></div>
 <div id="shiftHistory"></div></div>
-<div class="card"><h3>Password Recovery</h3>
+<div class="small" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">Auto Lock<label class="switch"><input type="checkbox" onchange="autoLockBody.style.display=this.checked?'block':'none'"><span></span></label></div><div id="autoLockBody" style="display:none"><label class="small">Auto-lock minutes (0 = off)</label><input id="autoLockMins" type="number" min="0" onchange="localStorage.autoLockMins=this.value" value="20"></div><script>autoLockMins.value=localStorage.autoLockMins||20
+</script>
+<div class="small" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">Supplier Details <label class="switch"><input type="checkbox" onchange="supplierBox.style.display=this.checked?'block':'none'"><span></span></label></div>
+<div id="supplierBox" style="display:none">
+<input id="supplierName"><input id="supplierPhone" placeholder="2547...">
+<label class="small">Reorder message</label><textarea id="reorderMsg">Hello, please supply the following items:</textarea>
+<button class="btn" onclick="saveSupplier()" data-i18n="saveSupplier"></button>
+</div>
+<div class="small" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">Payment Details <label class="switch"><input type="checkbox" onchange="paymentBox.style.display=this.checked?'block':'none'"><span></span></label></div>
+<div id="paymentBox" style="display:none">
+<label class="small">M-Pesa Till Number</label><input id="tillNumber">
+<label class="small">Paybill Number</label><input id="paybillNumber">
+<label class="small">Paybill Account</label><input id="paybillAccount">
+<label><input type="checkbox" id="featSplit" checked> Split payment</label>
+<label><input type="checkbox" id="featBarcode" checked> Barcode scan</label>
+<label><input type="checkbox" id="featReturn" checked> Order return</label>
+<button class="btn o" onclick="savePaymentSettings()">Save Payment Settings</button>
+</div>
+<div class="small" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">Debts Management <label class="switch"><input type="checkbox" id="featDebts" checked onchange="debtSection.style.display=this.checked?'block':'none';saveAdminFeatures()"><span></span></label></div>
+<div id="debtSection"><div class="card"><h3 data-i18n="debtors"></h3><div class="big" id="debtorTotal"></div><div id="debtorList"></div>
+<div class="card"><h3 data-i18n="creditors"></h3><div class="big" id="creditorTotal"></div><div id="creditorList"></div></div>
+<div class="card"><h3 data-i18n="addDebtRecord"></h3>
+<input id="dName"><input id="dPhone" placeholder="2547..."><input id="dAmt" type="number">
+<select id="dType"><option value="Debtor" data-i18n="debtor"></option>
+<option value="Creditor" data-i18n="creditor"></option></select>
+<select id="dBranch"></select>
+<label class="small">Message draft</label><textarea id="dDraft"></textarea>
+<button class="btn o" onclick="saveDebt()" data-i18n="save"></button></div></div>
+</div><div class="small" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">My Branches <label class="switch"><input type="checkbox" onchange="branchBox.style.display=this.checked?'block':'none'"><span></span></label></div>
+<div id="branchBox" style="display:none">
+<input id="newBranch">
+<button class="btn o" onclick="addBranch()" data-i18n="addBranch"></button>
+<div id="branchList"></div><div style="display:flex;justify-content:space-between;align-items:center"><b>Branch transfer</b><label class="switch"><input type="checkbox" id="featTransfer" checked onchange="saveAdminFeatures();trToggle()"><span></span></label></div><div id="trBox" style="display:none"><label>Transfer from</label><select id="trFrom" onchange="fillTrItems()"></select><label>Category</label><select id="trCat" onchange="fillTrSubs()"></select><label>Type</label><select id="trSub" onchange="fillTrItems()"></select><label>Item</label><select id="trItem"></select><label>Quantity</label><input id="trQty" type="number" min="1" value="1"><button onclick="addTr()">+ Add item</button><div id="trList"></div><label>Transfer to</label><select id="trTo"></select><button onclick="confirmTr()">Confirm transfer</button></div>
+</div><div id="staffCard"><div class="small" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">Staff Management<label class="switch"><input type="checkbox" onchange="staffMgmtBody.style.display=this.checked?'block':'none'"><span></span></label></div><div id="staffMgmtBody" style="display:none">
+<input id="sName"><input id="sPin" type="password" inputmode="numeric">
+<select id="sBranch"></select>
+<select id="sRole"><option>Staff</option><option>Manager</option></select>
+<button class="btn o" onclick="addStaff()" data-i18n="addStaff"></button><div id="staffList"></div></div></div><div id="staffHistCard"><div class="small" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">Staff Sales History<label class="switch"><input type="checkbox" onchange="staffHistBody.style.display=this.checked?'block':'none'"><span></span></label></div><div id="staffHistBody" style="display:none">
+<select id="historyStaff" onchange="renderStaffHistory()"></select><div id="staffHistory"></div></div></div></div>
+
+<div class="card"><div class="small" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">Password Management<label class="switch"><input type="checkbox" onchange="passwordBody.style.display=this.checked?'block':'none'"><span></span></label></div><div id="passwordBody" style="display:none">
 <div id="recoveryRequests"></div>
 <label class="small">Select Admin / Staff / Manager</label>
 <select id="recoveryUser"></select>
@@ -238,16 +245,7 @@ footer{text-align:center;padding:18px 12px 86px;color:var(--muted);font-size:13p
 </div>
 <button class="btn o" onclick="saveRecoveryPin()">Save Recovery PIN</button>
 <div id="recoveryHistory"></div>
-</div>
-<div class="card"><h3 data-i18n="debtors"></h3><div class="big" id="debtorTotal"></div><div id="debtorList"></div></div>
-<div class="card"><h3 data-i18n="creditors"></h3><div class="big" id="creditorTotal"></div><div id="creditorList"></div></div>
-<div class="card"><h3 data-i18n="addDebtRecord"></h3>
-<input id="dName"><input id="dPhone" placeholder="2547..."><input id="dAmt" type="number">
-<select id="dType"><option value="Debtor" data-i18n="debtor"></option>
-<option value="Creditor" data-i18n="creditor"></option></select>
-<select id="dBranch"></select>
-<label class="small">Message draft</label><textarea id="dDraft"></textarea>
-<button class="btn o" onclick="saveDebt()" data-i18n="save"></button></div>
+</div></div>
 </section>
 <section class="page" id="more"><div class="card"><h3>Breakage / Stock Damaged</h3>
 <label class="small">Product</label><select id="bProduct"></select>
@@ -275,7 +273,7 @@ footer{text-align:center;padding:18px 12px 86px;color:var(--muted);font-size:13p
 <button class="btn" onclick="exportCSV('sales')" data-i18n="exportSales"></button>
 <button class="btn" onclick="exportCSV('products')" data-i18n="exportStock"></button>
 <label class="small" data-i18n="restoreBackup"></label>
-<input id="restorePin" type="password" placeholder="Admin PIN">
+<input id="restorePin" type="password" placeholder="Admin Pin">
 <input type="file" accept=".json" onchange="restoreFullBackup(event)"></div>
 <div class="card"><h3 data-i18n="auditLog"></h3>
 <select id="auditBranch" onchange="render()"></select><div id="audit"></div></div></section>
@@ -302,11 +300,12 @@ const CATEGORIES={
 'Alcoholic':['Beer','Whisky','Vodka','Gin','Wine','Brandy','Champagne','Cider','Other Alcoholic'],
 'Sodas':['Cola','Orange Soda','Lemon Soda','Ginger Soda','Tonic Water','Soda Water','Energy Soda','Other Soda'],
 'Drinking Water':['Still Water','Mineral Water','Sparkling Water','Purified Water'],
-'Other Drinks':['Juice','Energy Drink','Malt Drink','Milk Drink','Iced Tea','Coffee Drink','Other']};
+'Other Drinks':['Juice','Energy Drink','Malt Drink','Milk Drink','Iced Tea','Coffee Drink','Other'],
+'Snacks':['Biscuits','Crisps','Sweets','Mints','Nuts','Other Snack']};
 const I18N={
-en:{subtitle:"Liquor Store Management System",login:"Login",dashboard:"Dashboard",sell:"Sell",drinks:"Drinks",reports:"Reports",admin:"Admin",more:"More",paymentToday:"Sales by Payment Method Today",lowStock:"Low Stock Alerts",autoOrder:"Send Auto-Order via WhatsApp",supplier:"Supplier",supplierName:"Supplier name",supplierPhone:"Supplier phone",saveSupplier:"Save",pos:"Point of Sale",allDrinks:"All Drinks",search:"Search drink...",cart:"Cart",customerName:"Customer name",customerPhone:"Customer phone, e.g. 2547...",debt:"Debt",completeSale:"Complete Sale",printReceipt:"Print Receipt",addDrink:"Add Drink",drinkName:"Drink name",category:"Category",drinkType:"Drink type",bottleSize:"Bottle size",sodaRule:"Sodas are recorded in millilitres only.",waterRule:"Drinking Water is sold as sealed bottles. Record size in millilitres or litres, and stock in whole bottles.",mlRule:"This category is recorded in millilitres.",stockBottles:"Sealed bottles in stock",buyingPrice:"Buying price per bottle",sellingPrice:"Selling price per bottle",lowAlert:"Low stock alert at",saveDrink:"Save Drink",inventory:"Inventory",daily:"Daily",weekly:"Weekly",monthly:"Monthly",recordExpense:"Record Expense",expense:"Expense",amount:"Amount",saveExpense:"Save Expense",branches:"Branches",newBranch:"New branch name",addBranch:"Add Branch",staffManagement:"Staff Management",staffName:"Staff name",staffPin:"Staff PIN",addStaff:"Add Staff",staffHistory:"Staff Sales History",allStaff:"All Staff",noSales:"No sales recorded.",debtors:"Debtors",creditors:"Creditors",debtor:"Debtor",creditor:"Creditor",addDebtRecord:"Add Debtor / Creditor Record",name:"Name",phone:"Phone number",save:"Save",settings:"Settings",language:"Language",newPin:"New PIN",changePin:"Change My PIN",backupCenter:"Backup Center",backupInfo:"Download a full backup regularly and keep a copy outside this phone.",downloadBackup:"Download Full Backup",backupWhatsApp:"Backup to WhatsApp",exportSales:"Export Sales CSV",exportStock:"Export Stock CSV",restoreBackup:"Restore Backup (Admin only)",auditLog:"Audit Log",todaySales:"Today Sales",todayProfit:"Today Profit",stockValue:"Stock Value",stockHealthy:"Stock levels are healthy.",bottles:"bottles",sales:"sales",edit:"Edit",delete:"Delete",remove:"Remove",add:"Add",paid:"Mark Paid",cartEmpty:"Cart is empty.",total:"Total",allBranches:"All Branches",incorrectPin:"Incorrect PIN.",adminOnly:"Admin only.",enterDrink:"Enter drink name.",enterSize:"Enter bottle size.",insufficient:"Insufficient stock: ",branch:"Branch",grossProfit:"Gross Profit",expenses:"Expenses",netProfit:"Net Profit",printReport:"Print Report",ready:"System ready.",connected:"Connected. Live sync active.",servedBy:"Served by",thankYou:"Thank you",stockOrder:"STOCK ORDER",remaining:"remaining",pinShort:"PIN must be at least 4 digits.",invalidBackup:"Invalid backup file.",restoreDone:"Restore completed.",enterSupplier:"Enter supplier phone in Admin Settings first.",noRecords:"No records.",saved:"Saved.",sendReceipt:"Send Receipt via WhatsApp"},
-sw:{subtitle:"Mfumo wa Kusimamia Duka la Vinywaji",login:"Ingia",dashboard:"Dashibodi",sell:"Uza",drinks:"Vinywaji",reports:"Ripoti",admin:"Msimamizi",more:"Zaidi",paymentToday:"Mauzo kwa Njia ya Malipo Leo",lowStock:"Tahadhari ya Stock Ndogo",autoOrder:"Tuma Oda ya Stock kwa WhatsApp",supplier:"Msambazaji",supplierName:"Jina la msambazaji",supplierPhone:"Simu ya msambazaji",saveSupplier:"Hifadhi Msambazaji",pos:"Sehemu ya Mauzo",allDrinks:"Vinywaji Vyote",search:"Tafuta kinywaji...",cart:"Kikapu",customerName:"Jina la mteja",customerPhone:"Simu ya mteja, mfano 2547...",debt:"Deni",completeSale:"Kamilisha Mauzo",printReceipt:"Chapisha Risiti / Ankara",addDrink:"Ongeza Kinywaji",drinkName:"Jina la kinywaji",category:"Aina Kuu",drinkType:"Aina ya Kinywaji",bottleSize:"Ukubwa wa chupa",sodaRule:"Soda hurekodiwa kwa millilitres pekee.",waterRule:"Maji ya kunywa huuzwa kwa chupa zilizofungwa. Rekodi ukubwa kwa millilitres au litres, na stock kwa chupa kamili.",mlRule:"Aina hii hurekodiwa kwa millilitres.",stockBottles:"Chupa zilizofungwa zilizopo",buyingPrice:"Bei ya kununua kwa chupa",sellingPrice:"Bei ya kuuza kwa chupa",lowAlert:"Tahadhari stock ikifika",saveDrink:"Hifadhi Kinywaji",inventory:"Stock",daily:"Kila Siku",weekly:"Kila Wiki",monthly:"Kila Mwezi",recordExpense:"Rekodi Matumizi",expense:"Matumizi",amount:"Kiasi",saveExpense:"Hifadhi Matumizi",branches:"Matawi",newBranch:"Jina la tawi jipya",addBranch:"Ongeza Tawi",staffManagement:"Usimamizi wa Wafanyakazi",staffName:"Jina la mfanyakazi",staffPin:"PIN ya mfanyakazi",addStaff:"Ongeza Mfanyakazi",staffHistory:"Historia ya Mauzo ya Wafanyakazi",allStaff:"Wafanyakazi Wote",noSales:"Hakuna mauzo.",debtors:"Wadaiwa",creditors:"Wadai",debtor:"Mdaiwa",creditor:"Mdai",addDebtRecord:"Ongeza Mdaiwa / Mdai",name:"Jina",phone:"Namba ya simu",save:"Hifadhi",settings:"Mipangilio",language:"Lugha",newPin:"PIN Mpya",changePin:"Badilisha PIN Yangu",backupCenter:"Kituo cha Backup",backupInfo:"Pakua backup kamili mara kwa mara na uhifadhi nakala nje ya simu hii.",downloadBackup:"Pakua Backup Kamili",backupWhatsApp:"Backup kwa WhatsApp",exportSales:"Pakua Mauzo CSV",exportStock:"Pakua Stock CSV",restoreBackup:"Rejesha Backup (Admin pekee)",auditLog:"Kumbukumbu za Shughuli",todaySales:"Mauzo ya Leo",todayProfit:"Faida ya Leo",stockValue:"Thamani ya Stock",stockHealthy:"Stock iko sawa.",bottles:"chupa",sales:"mauzo",edit:"Hariri",delete:"Futa",remove:"Ondoa",add:"Ongeza",paid:"Imelipwa",cartEmpty:"Kikapu hakina kitu.",total:"Jumla",allBranches:"Matawi Yote",incorrectPin:"PIN si sahihi.",adminOnly:"Admin pekee.",enterDrink:"Weka jina la kinywaji.",enterSize:"Weka ukubwa wa chupa.",insufficient:"Stock haitoshi: ",branch:"Tawi",grossProfit:"Faida Ghafi",expenses:"Matumizi",netProfit:"Faida Halisi",printReport:"Chapisha Ripoti",ready:"Mfumo uko tayari.",connected:"Imeunganishwa. Data inasasishwa moja kwa moja.",servedBy:"Umehudumiwa na",thankYou:"Asante",stockOrder:"ODA YA STOCK",remaining:"imebaki",pinShort:"PIN iwe angalau tarakimu 4.",invalidBackup:"Faili la backup si sahihi.",restoreDone:"Kurejesha kumekamilika.",enterSupplier:"Weka simu ya msambazaji Admin Settings kwanza.",noRecords:"Hakuna rekodi.",saved:"Imehifadhiwa.",sendReceipt:"Tuma Risiti kwa WhatsApp"}};
-let lang=localStorage.ulsLang||'en';const t=k=>I18N[lang][k]||k;
+en:{subtitle:"Liquor Store Management System",login:"Login",dashboard:"Dashboard",sell:"Sell",drinks:"Products",reports:"Reports",admin:"Admin",more:"More",paymentToday:"Sales by Payment Method Today",lowStock:"Low Stock Alerts",autoOrder:"Send Auto-Order via WhatsApp",supplier:"Supplier",supplierName:"Supplier name",supplierPhone:"Supplier phone",saveSupplier:"Save",pos:"Point of Sale",allDrinks:"All Categories",search:"Search Product...",cart:"Cart",customerName:"Customer name",customerPhone:"Customer phone, e.g. 2547...",debt:"Debt",completeSale:"Complete Sale",printReceipt:"Print Receipt",addDrink:"Add Product",drinkName:"Product name",category:"Category",drinkType:"Type",bottleSize:"Product size",sodaRule:"Sodas are recorded in millilitres only.",waterRule:"Drinking Water is sold as sealed bottles. Record size in millilitres or litres, and stock in whole bottles.",mlRule:" ",stockBottles:"Products in stock",buyingPrice:"Buying price per Size",sellingPrice:"Selling price per Size",lowAlert:"Low stock alert at",saveDrink:"Save Drink",inventory:"Inventory",daily:"Daily",weekly:"Weekly",monthly:"Monthly",recordExpense:"Record Expense",expense:"Expense",amount:"Amount",saveExpense:"Save Expense",branches:"Branches",newBranch:"New branch name",addBranch:"Add Branch",staffManagement:"Staff Management",staffName:"Staff name",staffPin:"Staff PIN",addStaff:"Add Staff",staffHistory:"Staff Sales History",allStaff:"All Staff",noSales:"No sales recorded.",debtors:"Debtors",creditors:"Creditors",debtor:"Debtor",creditor:"Creditor",addDebtRecord:"Add Debtor / Creditor Record",name:"Name",phone:"Phone number",save:"Save",settings:"Settings",language:"Language",newPin:"New PIN",changePin:"Change My PIN",backupCenter:"Backup Center",backupInfo:"Download a full backup regularly and keep a copy outside this phone.",downloadBackup:"Download Full Backup",backupWhatsApp:"Backup to WhatsApp",exportSales:"Export Sales CSV",exportStock:"Export Stock CSV",restoreBackup:"Restore Backup (Admin only)",auditLog:"Audit Log",todaySales:"Today Sales",todayProfit:"Today Profit",stockValue:"Stock Value",stockHealthy:"Stock levels are healthy.",bottles:"bottles",sales:"sales",edit:"Edit",delete:"Delete",remove:"Remove",add:"Add",paid:"Mark Paid",cartEmpty:"Cart is empty.",total:"Total",allBranches:"All Branches",incorrectPin:"Incorrect PIN.",adminOnly:"Admin only.",enterDrink:"Enter Product name.",enterSize:"Enter Product size.",insufficient:"Insufficient stock: ",branch:"Branch",grossProfit:"Gross Profit",expenses:"Expenses",netProfit:"Net Profit",printReport:"Print Report",ready:"System ready.",connected:"Connected. Live sync active.",servedBy:"Served by",thankYou:"Thank you",stockOrder:"STOCK ORDER",remaining:"remaining",pinShort:"PIN must be at least 4 digits.",invalidBackup:"Invalid backup file.",restoreDone:"Restore completed.",enterSupplier:"Enter supplier phone in Admin Settings first.",noRecords:"No records.",saved:"Saved.",sendReceipt:"Send Receipt via WhatsApp"},
+sw:{subtitle:"Mfumo wa Kusimamia Duka la Vinywaji",login:"Ingia",dashboard:"Dashibodi",sell:"Uza",drinks:"Vinywaji",reports:"Ripoti",admin:"Msimamizi",more:"Zaidi",paymentToday:"Mauzo kwa Njia ya Malipo Leo",lowStock:"Tahadhari ya Stock Ndogo",autoOrder:"Tuma Oda ya Stock kwa WhatsApp",supplier:"Msambazaji",supplierName:"Jina la msambazaji",supplierPhone:"Simu ya msambazaji",saveSupplier:"Hifadhi Msambazaji",pos:"Sehemu ya Mauzo",allDrinks:"Aina Zote",search:"Tafuta kinywaji...",cart:"Kikapu",customerName:"Jina la mteja",customerPhone:"Simu ya mteja, mfano 2547...",debt:"Deni",completeSale:"Kamilisha Mauzo",printReceipt:"Chapisha Risiti / Ankara",addDrink:"Ongeza Kinywaji",drinkName:"Jina la kinywaji",category:"Aina Kuu",drinkType:"Aina ya Kinywaji",bottleSize:"Ukubwa wa chupa",sodaRule:"Soda hurekodiwa kwa millilitres pekee.",waterRule:"Maji ya kunywa huuzwa kwa chupa zilizofungwa. Rekodi ukubwa kwa millilitres au litres, na stock kwa chupa kamili.",mlRule:"Aina hii hurekodiwa kwa millilitres.",stockBottles:"Chupa zilizofungwa zilizopo",buyingPrice:"Bei ya kununua kwa chupa",sellingPrice:"Bei ya kuuza kwa chupa",lowAlert:"Tahadhari stock ikifika",saveDrink:"Hifadhi Kinywaji",inventory:"Stock",daily:"Kila Siku",weekly:"Kila Wiki",monthly:"Kila Mwezi",recordExpense:"Rekodi Matumizi",expense:"Matumizi",amount:"Kiasi",saveExpense:"Hifadhi Matumizi",branches:"Matawi",newBranch:"Jina la tawi jipya",addBranch:"Ongeza Tawi",staffManagement:"Usimamizi wa Wafanyakazi",staffName:"Jina la mfanyakazi",staffPin:"PIN ya mfanyakazi",addStaff:"Ongeza Mfanyakazi",staffHistory:"Historia ya Mauzo ya Wafanyakazi",allStaff:"Wafanyakazi Wote",noSales:"Hakuna mauzo.",debtors:"Wadaiwa",creditors:"Wadai",debtor:"Mdaiwa",creditor:"Mdai",addDebtRecord:"Ongeza Mdaiwa / Mdai",name:"Jina",phone:"Namba ya simu",save:"Hifadhi",settings:"Mipangilio",language:"Lugha",newPin:"PIN Mpya",changePin:"Badilisha PIN Yangu",backupCenter:"Kituo cha Backup",backupInfo:"Pakua backup kamili mara kwa mara na uhifadhi nakala nje ya simu hii.",downloadBackup:"Pakua Backup Kamili",backupWhatsApp:"Backup kwa WhatsApp",exportSales:"Pakua Mauzo CSV",exportStock:"Pakua Stock CSV",restoreBackup:"Rejesha Backup (Admin pekee)",auditLog:"Kumbukumbu za Shughuli",todaySales:"Mauzo ya Leo",todayProfit:"Faida ya Leo",stockValue:"Thamani ya Stock",stockHealthy:"Stock iko sawa.",bottles:"chupa",sales:"mauzo",edit:"Hariri",delete:"Futa",remove:"Ondoa",add:"Ongeza",paid:"Imelipwa",cartEmpty:"Kikapu hakina kitu.",total:"Jumla",allBranches:"Matawi Yote",incorrectPin:"PIN si sahihi.",adminOnly:"Admin pekee.",enterDrink:"Weka jina la kinywaji.",enterSize:"Weka ukubwa wa chupa.",insufficient:"Stock haitoshi: ",branch:"Tawi",grossProfit:"Faida Ghafi",expenses:"Matumizi",netProfit:"Faida Halisi",printReport:"Chapisha Ripoti",ready:"Mfumo uko tayari.",connected:"Imeunganishwa. Data inasasishwa moja kwa moja.",servedBy:"Umehudumiwa na",thankYou:"Asante",stockOrder:"ODA YA STOCK",remaining:"imebaki",pinShort:"PIN iwe angalau tarakimu 4.",invalidBackup:"Faili la backup si sahihi.",restoreDone:"Kurejesha kumekamilika.",enterSupplier:"Weka simu ya msambazaji Admin Settings kwanza.",noRecords:"Hakuna rekodi.",saved:"Imehifadhiwa.",sendReceipt:"Tuma Risiti kwa WhatsApp"}};
+let lang='en';const t=k=>I18N[lang][k]||k;
 const toastEl=document.getElementById('toast');
 function toast(msg){
 toastEl.textContent=msg;
@@ -317,6 +316,7 @@ window._tt=setTimeout(()=>toastEl.style.display='none',5000);
 function prodName(id){let p=DB.products.find(x=>x.id==id);return p?p.name:'?'}
 function fillProd(id){let s=$(id);if(!s)return;let v=s.value;s.innerHTML=DB.products.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');if(v)s.value=v}
 function renderExtras(){['bProduct','rProduct','r2Product'].forEach(fillProd);let t=new Date().toISOString().slice(0,10);['bDate','rDate','r2Date'].forEach(id=>{let e=$(id);if(e&&!e.value)e.value=t});DB.breakages=DB.breakages||[];DB.returns=DB.returns||[];let bh=DB.breakages.slice().reverse().map(x=>`<div class="small">${x.date} • ${prodName(x.productId)} • Qty ${x.qty} • ${x.branch}</div>`).join('');if($('breakageList'))$('breakageList').innerHTML=bh;let rh=DB.returns.slice().reverse().map(x=>`<div class="small">${x.date} • ${prodName(x.productId)} • Qty ${x.qty} • KSh ${x.amount} • ${x.branch}</div>`).join('');if($('returnList'))$('returnList').innerHTML=rh;if($('return2List'))$('return2List').innerHTML=rh}
+setInterval(()=>{if($('rProduct')&&!$('rProduct').options.length)renderExtras()},1000);
 function addBreakage(){let p=DB.products.find(x=>x.id==$('bProduct').value);let q=+$('bQty').value||0;if(!p||q<1)return toast('Chagua product na qty');let br=myBranches()[0];p.stock[br]=Math.max(0,(p.stock[br]||0)-q);DB.breakages=DB.breakages||[];DB.breakages.push({id:Date.now(),productId:p.id,date:$('bDate').value,qty:q,branch:br});save('Breakage saved');render()}
 function doReturn(pre){let p=DB.products.find(x=>x.id==$(pre+'Product').value);let q=+$(pre+'Qty').value||0;let a=+$(pre+'Amount').value||0;if(!p||q<1)return toast('Chagua product na qty');let br=myBranches()[0];p.stock[br]=(p.stock[br]||0)+q;DB.returns=DB.returns||[];DB.returns.push({id:Date.now(),productId:p.id,date:$(pre+'Date').value,qty:q,amount:a,branch:br});save('Return saved');render()}
 function addReturn(){doReturn('r')}
@@ -367,18 +367,18 @@ changeQty(p.id,1);
 toast(p.name+' added');
 }
 function categoryLabel(c){return lang=='en'?c:
-{'Alcoholic':'Pombe','Sodas':'Soda','Drinking Water':'Maji ya Kunywa','Other Drinks':'Vinywaji Vingine'}[c]||c}
-function fillCategories(){let oldPos=posCat.value,oldP=pCat.value;
+{'Alcoholic':'Pombe','Sodas':'Soda','Drinking Water':'Maji','Other Drinks':'Vinywaji Vingine'}[c]||c}
+function fillCategories(){let allCats=[...new Set([...Object.keys(CATEGORIES),...(DB.customCats||[]),...DB.products.map(p=>p.cat).filter(Boolean),...((DB.adv&&DB.adv.cats)||[]).map(x=>typeof x=='string'?x:x.name).filter(Boolean)])].filter(c=>!['Pieces','Packets','Sachets','Bags','crates','snack','SNACKS'].includes(c));let oldPos=posCat.value,oldP=pCat.value;
 posCat.innerHTML=`<option value="">${t('allDrinks')}</option>`+
-Object.keys(CATEGORIES).map(c=>`<option value="${c}">${categoryLabel(c)}</option>`).join('');
-pCat.innerHTML=Object.keys(CATEGORIES).map(c=>`<option value="${c}">${categoryLabel(c)}</option>`).join('');
+allCats.map(c=>`<option value="${c}">${categoryLabel(c)}</option>`).join('');
+pCat.innerHTML=allCats.map(c=>`<option value="${c}">${categoryLabel(c)}</option>`).join('');
 posCat.value=oldPos;if(oldP)pCat.value=oldP;categoryChanged()}
-function categoryChanged(){pSub.innerHTML=(CATEGORIES[pCat.value]||[]).map(x=>`<option>${x}</option>`).join('');
-let litresAllowed=pCat.value=='Drinking Water';
+function categoryChanged(){pSub.innerHTML=(CATEGORIES[pCat.value]||['Other']).map(x=>`<option>${x}</option>`).join('');
+let litresAllowed=true;
 pSizeUnit.querySelector('option[value="L"]').disabled=!litresAllowed;
 if(!litresAllowed)pSizeUnit.value='ml';
 sizeRule.textContent=pCat.value=='Sodas'?t('sodaRule'):pCat.value=='Drinking Water'?t('waterRule'):t('mlRule')}
-function sizeUnitChanged(){if(pCat.value!=='Drinking Water')pSizeUnit.value='ml'}
+function sizeUnitChanged(){}
 const sizeLabel=p=>p.size?p.size+(p.sizeUnit||'ml'):(p.ml||'')+'ml';
 function normalizeProduct(p){
 if(p.cat=='Non-Alcoholic'){p.cat=p.sub=='Soda'?'Sodas':p.sub=='Water'?'Drinking Water':'Other Drinks'}
@@ -392,7 +392,7 @@ DB.sales=(DB.sales||[]).map(s=>({...s,pay:s.pay=='M-Pesa'?'M-Pesa Till':s.pay}))
 DB.debts=(DB.debts||[]).map(d=>({...d,draft:d.draft||''}));
 if(!DB.shifts)DB.shifts=[];
 if(!DB.recoveryRequests)DB.recoveryRequests=[];
-if(!DB.adminFeatures)DB.adminFeatures={autoLockMins:5,reorderLevel:6,reorderMsg:'Hello, please supply the following items:',split:true,barcode:true,breakage:true,transfer:true,returns:true};
+if(!DB.adminFeatures)DB.adminFeatures={autoLockMins:20,reorderLevel:6,reorderMsg:'Hello, please supply the following items:',split:true,barcode:true,breakage:true,transfer:true,returns:true};
 if(!DB.suppliers)DB.suppliers=DB.supplier&&DB.supplier.name?[DB.supplier]:[];
 if(!DB.transfers)DB.transfers=[];if(!DB.breakages)DB.breakages=[];if(!DB.returns)DB.returns=[];
 if(!DB.recoveries)DB.recoveries=[];
@@ -467,7 +467,7 @@ if(!u||u.pin!=loginPin.value)return toast(t('incorrectPin'));
 me=u;$('login').style.display='none';$('app').style.display='block';
 buildNav();save(me.name+' logged in');show(me.role=='Staff'?'pos':'dash');resetAutoLock()}
 function logout(){save(me.name+' logged out');setTimeout(()=>location.reload(),400)}
-let autoLockTimer;function resetAutoLock(){clearTimeout(autoLockTimer);let m=DB.adminFeatures?DB.adminFeatures.autoLockMins:0;if(!me||!m)return;autoLockTimer=setTimeout(()=>{toast('Auto-locked');logout();},m*60000);}
+let autoLockTimer;function resetAutoLock(){clearTimeout(autoLockTimer);let m=DB.adminFeatures?DB.adminFeatures.autoLockMins:20;if(!me||!m)return;autoLockTimer=setTimeout(()=>{toast('Auto-locked');logout();},m*60000);}
 ['click','keydown','touchstart'].forEach(e=>document.addEventListener(e,()=>{if(me)resetAutoLock();}));
 function buildNav(){let p;
 if(me.role=='Staff')p=[['pos',t('sell')]];
@@ -514,7 +514,7 @@ prodList.innerHTML=DB.products.map(p=>`<div class="row"><div><b>${p.name} ${size
 <div><button onclick="editP('${p.id}')">${t('edit')}</button>
 ${isAdmin()?`<button onclick="delP('${p.id}')">${t('delete')}</button>`:''}</div></div>`).join('');
 renderPOS();renderCart();payChanged();
-let af=DB.adminFeatures;if(af&&!['autoLockMins','reorderMsg'].includes(document.activeElement.id)){autoLockMins.value=af.autoLockMins;reorderMsg.value=af.reorderMsg;featSplit.checked=af.split;featBarcode.checked=af.barcode;featBreakage.checked=af.breakage;featTransfer.checked=af.transfer;featReturn.checked=af.returns;}
+let af=DB.adminFeatures;if(af&&!['autoLockMins','reorderMsg'].includes(document.activeElement.id)){autoLockMins.value=af.autoLockMins;reorderMsg.value=af.reorderMsg;featSplit.checked=af.split;featBarcode.checked=af.barcode; featTransfer.checked=af.transfer;featReturn.checked=af.returns;}
 branchList.innerHTML=DB.branches.map((br,i)=>`<div class="row"><span>${br}</span><span class="small">${money(visSales(br).reduce((a,s)=>a+s.total,0))} ${t('sales')}</span>${isAdmin()?`<span><button onclick="editBranch(DB.branches[${i}])">${t('edit')}</button> <button onclick="removeBranch(DB.branches[${i}])">${t('remove')}</button></span>`:''}</div>`).join('');
 staffList.innerHTML=DB.staff.map(s=>`
 <div style="border-bottom:1px solid #E3EBEF;padding:9px 0">
@@ -957,7 +957,7 @@ function rejectRecovery(id){
 function addExpense(){DB.expenses.push({t:Date.now(),name:expName.value,amt:+expAmt.value,branch:sellBranch(),staff:me.name});
 save('Expense: '+expName.value); splitCash.value='';splitMpesa.value='';payChanged();completeBtn.textContent='✓ Sale Successful';setTimeout(()=>completeBtn.textContent='Complete Sale',6000);toast('✓ Sale Successful')}
 function addBranch(){if(!isAdmin())return toast(t('adminOnly'));
-let trCart=[];function trToggle(){let on=featTransfer.checked;trBox.style.display=on?'block':'none';if(!on)return;let bs=myBranches();trFrom.innerHTML=trTo.innerHTML=bs.map(b=>`<option>${b}</option>`).join('');if(bs[1])trTo.value=bs[1];trCat.innerHTML='<option value="">All categories</option>'+[...new Set(DB.products.map(p=>p.cat))].map(c=>`<option>${c}</option>`).join('');fillTrSubs();}function fillTrSubs(){let ps=DB.products.filter(p=>!trCat.value||p.cat==trCat.value);trSub.innerHTML='<option value="">All types</option>'+[...new Set(ps.map(p=>p.sub))].map(s=>`<option>${s}</option>`).join('');fillTrItems();}function fillTrItems(){let ps=DB.products.filter(p=>(!trCat.value||p.cat==trCat.value)&&(!trSub.value||p.sub==trSub.value));trItem.innerHTML=ps.map(p=>`<option value="${p.id}">${p.name} ${p.size}${p.sizeUnit} (stock: ${(p.stock||{})[trFrom.value]||0})</option>`).join('');}function addTr(){let p=DB.products.find(x=>x.id==trItem.value),q=+trQty.value;if(!p||q<1)return alert('Chagua item na quantity');if(q>((p.stock||{})[trFrom.value]||0))return alert('Stock haitoshi '+trFrom.value);trCart.push({id:p.id,q});trList.innerHTML=trCart.map((t,i)=>{let x=DB.products.find(y=>y.id==t.id);return `<div>${x.name} x ${t.q} <button onclick="trCart.splice(${i},1);addTrRefresh()">x</button></div>`}).join('');}function addTrRefresh(){let c=trCart;trCart=[];trList.innerHTML='';c.forEach(t=>{trItem.value=t.id;trQty.value=t.q;addTr();});}function confirmTr(){if(trFrom.value==trTo.value)return alert('From na To zisiwe branch moja');if(!trCart.length)return alert('Add item kwanza');for(let t of trCart){let p=DB.products.find(x=>x.id==t.id);p.stock=p.stock||{};if(t.q>(p.stock[trFrom.value]||0))return alert('Stock haitoshi: '+p.name);}trCart.forEach(t=>{let p=DB.products.find(x=>x.id==t.id);p.stock[trFrom.value]-=t.q;p.stock[trTo.value]=(p.stock[trTo.value]||0)+t.q;DB.audit.push({t:Date.now(),a:'Transfer '+p.name+' x'+t.q+' '+trFrom.value+' -> '+trTo.value,by:me?me.name:'System'});});localStorage.universalLiquor=JSON.stringify(DB);trCart=[];trList.innerHTML='';fillTrItems();alert('Transfer Done');}function saveAdminFeatures(){if(!isAdmin())return toast(t('adminOnly'));DB.adminFeatures={autoLockMins:+autoLockMins.value||0, reorderMsg:reorderMsg.value,split:featSplit.checked,barcode:featBarcode.checked,breakage:featBreakage.checked,transfer:featTransfer.checked,returns:featReturn.checked};save('Updated admin features');toast(t('saved'));resetAutoLock();}
+let trCart=[];function trToggle(){let on=featTransfer.checked;trBox.style.display=on?'block':'none';if(!on)return;let bs=myBranches();trFrom.innerHTML=trTo.innerHTML=bs.map(b=>`<option>${b}</option>`).join('');if(bs[1])trTo.value=bs[1];trCat.innerHTML='<option value="">All categories</option>'+[...new Set(DB.products.map(p=>p.cat))].map(c=>`<option>${c}</option>`).join('');fillTrSubs();}function fillTrSubs(){let ps=DB.products.filter(p=>!trCat.value||p.cat==trCat.value);trSub.innerHTML='<option value="">All types</option>'+[...new Set(ps.map(p=>p.sub))].map(s=>`<option>${s}</option>`).join('');fillTrItems();}function fillTrItems(){let ps=DB.products.filter(p=>(!trCat.value||p.cat==trCat.value)&&(!trSub.value||p.sub==trSub.value));trItem.innerHTML=ps.map(p=>`<option value="${p.id}">${p.name} ${p.size}${p.sizeUnit} (stock: ${(p.stock||{})[trFrom.value]||0})</option>`).join('');}function addTr(){let p=DB.products.find(x=>x.id==trItem.value),q=+trQty.value;if(!p||q<1)return alert('Choose item and quantity');if(q>((p.stock||{})[trFrom.value]||0))return alert('Insufficient stock '+trFrom.value);trCart.push({id:p.id,q});trList.innerHTML=trCart.map((t,i)=>{let x=DB.products.find(y=>y.id==t.id);return `<div>${x.name} x ${t.q} <button onclick="trCart.splice(${i},1);addTrRefresh()">x</button></div>`}).join('');}function addTrRefresh(){let c=trCart;trCart=[];trList.innerHTML='';c.forEach(t=>{trItem.value=t.id;trQty.value=t.q;addTr();});}function confirmTr(){if(trFrom.value==trTo.value)return alert('From and To should not be same branch');if(!trCart.length)return alert('Add item first');for(let t of trCart){let p=DB.products.find(x=>x.id==t.id);p.stock=p.stock||{};if(t.q>(p.stock[trFrom.value]||0))return alert('Insufficient stock: '+p.name);}trCart.forEach(t=>{let p=DB.products.find(x=>x.id==t.id);p.stock[trFrom.value]-=t.q;p.stock[trTo.value]=(p.stock[trTo.value]||0)+t.q;DB.audit.push({t:Date.now(),a:'Transfer '+p.name+' x'+t.q+' '+trFrom.value+' -> '+trTo.value,by:me?me.name:'System'});});localStorage.universalLiquor=JSON.stringify(DB);trCart=[];trList.innerHTML='';fillTrItems();alert('Transfer Done');}function saveAdminFeatures(){if(!isAdmin())return toast(t('adminOnly'));DB.adminFeatures={autoLockMins:+autoLockMins.value||0, reorderMsg:reorderMsg.value,split:featSplit.checked,barcode:featBarcode.checked,breakage:featBreakage.checked,transfer:featTransfer.checked,returns:featReturn.checked};save('Updated admin features');toast(t('saved'));resetAutoLock();}
 if(newBranch.value&&!DB.branches.includes(newBranch.value)){
 DB.branches.push(newBranch.value);save('Added branch: '+newBranch.value); splitCash.value='';splitMpesa.value='';payChanged();completeBtn.textContent='✓ Sale Successful';setTimeout(()=>completeBtn.textContent='Complete Sale',6000);toast('✓ Sale Successful')}}
 function editBranch(old){if(!isAdmin())return toast(t('adminOnly'));if(window._editBranch!=old){window._editBranch=old;newBranch.value=old;newBranch.focus();return toast('Edit the name above, then click Edit again');}let n=newBranch.value.trim();if(!n||n==old)return;if(DB.branches.includes(n))return toast('Branch already exists');DB.branches=DB.branches.map(b=>b==old?n:b);DB.products.forEach(p=>{if(p.stock&&old in p.stock){p.stock[n]=(p.stock[n]||0)+p.stock[old];delete p.stock[old];}});['staff','sales','shifts','expenses'].forEach(k=>{(DB[k]||[]).forEach(x=>{if(x.branch==old)x.branch=n;});});window._editBranch=null;newBranch.value='';save('Renamed branch '+old+' to '+n);toast(t('saved'));}
@@ -1004,7 +1004,7 @@ setLang(lang);initFirebase();
 function canMgrShift(){return me&&(isAdmin()||me.canManageShifts)}
 function initMgrShifts(){
  let card=document.getElementById('mgrShiftCard'); if(!card)return;
- card.style.display=canMgrShift()?'block':'none'; if(!canMgrShift()||card.dataset.ready)return;
+ card.style.display=(canMgrShift()&&(!isAdmin()||document.getElementById('shiftMgmtToggle')?.checked))?'block':'none'; if(!canMgrShift()||card.dataset.ready)return;
  card.dataset.ready=1;
  document.getElementById('mgrShiftBranch').innerHTML='<option>All Branches</option>'+DB.branches.map(b=>`<option>${b}</option>`).join('');
  document.getElementById('mgrShiftDate').value=new Date().toISOString().slice(0,10);
@@ -1057,7 +1057,7 @@ setInterval(()=>{
  if(!me)return;
  let ok=isAdmin()||me.canEditPrices;
  document.querySelectorAll('h1,h2,h3,h4,div').forEach(e=>{
-  if(e.children.length==0&&e.textContent.trim()=='Add Drink'){
+  if(e.children.length==0&&e.textContent.trim()=='Add Product'){
    e.parentElement.style.display=ok?'':'none';
   }
  });
@@ -1074,7 +1074,7 @@ setInterval(()=>{
   if(b.textContent.trim()=='Edit')b.style.display=ok?'':'none';
  });
  document.querySelectorAll('h1,h2,h3,h4,div').forEach(e=>{
-  if(e.children.length==0&&e.textContent.trim()=='Add Drink')
+  if(e.children.length==0&&e.textContent.trim()=='Add Product')
    e.parentElement.style.display=ok?'':'none';
  });
 },500);
@@ -1213,15 +1213,12 @@ setInterval(()=>{
  let card=document.getElementById('mgrShiftCard');
  if(!card||!me)return;
  if(isAdmin()){
-  let old=[...document.querySelectorAll('h1,h2,h3')]
-   .find(e=>e.textContent.trim()=='Shift Management');
-  if(old){
-   let oldCard=old.parentElement;
+ const oldCard=document.getElementById('shiftMgmtCard');
    if(card.nextElementSibling!=oldCard)
     oldCard.parentElement.insertBefore(card,oldCard);
-   oldCard.style.display='none';
-  }
-  card.style.display='block';
+   oldCard.style.display=document.getElementById('shiftMgmtToggle')?.checked?'block':'none';
+  card.style.display=document.getElementById('shiftMgmtToggle')?.checked?'block':'none';
+  oldCard.querySelector('.ulsBody').style.display='block';
   if(typeof initMgrShifts=='function')initMgrShifts();
   let ap=document.getElementById('mgrShiftApprovedBy');
   if(ap&&document.activeElement!=ap)ap.value=me.name||'';
@@ -1359,7 +1356,7 @@ setInterval(()=>{
   `<button onclick="saveCatAlerts2()" style="width:100%;padding:12px;background:#16a34a;color:#fff;border:0;border-radius:10px;font-weight:bold">
     Save Category Alerts
    </button>`;
- anchor.appendChild(box);
+ anchor.insertBefore(box,document.getElementById('staffCard')); anchor.appendChild(document.getElementById('staffHistCard'));
  box.style.cssText='border:0;padding:10px 0;margin:0;box-shadow:none';let b=document.createElement('div');b.id='catAlertBody';b.style.display='none';while(box.children.length>1)b.appendChild(box.children[1]);box.appendChild(b);box.querySelector('h3').outerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:14px;font-weight:400">Stock Alerts</h3><label class="switch"><input type="checkbox" onchange="catAlertBody.style.display=this.checked?\'block\':\'none\'"><span></span></label></div>';
 },500);
 function saveCatAlerts2(){
@@ -1381,14 +1378,14 @@ addEventListener('pageshow',()=>{let n=0;let t=setInterval(()=>{document.querySe
 setInterval(()=>{
  let admin=document.getElementById('admin');
  if(!admin||document.getElementById('mpesaCard'))return;
- let c=document.createElement('div');c.className='card';c.id='mpesaCard';
+ let c=document.createElement('div');c.className='ulsRow';c.id='mpesaCard';
  c.innerHTML=`<h3>M-Pesa STK Push Settings</h3>
  <label>STK Endpoint URL</label><input id="stkUrl" placeholder="https://.../stkPush" value="${CLIENT_MPESA.stkEndpoint||''}">
  <label>Status Endpoint URL</label><input id="stkStatusUrl" placeholder="https://.../stkStatus" value="${CLIENT_MPESA.statusEndpoint||''}">
  <label>Payment Type</label><select id="stkType"><option value="till" ${CLIENT_MPESA.type=='till'?'selected':''}>Till Number</option><option value="paybill" ${CLIENT_MPESA.type=='paybill'?'selected':''}>Paybill</option></select>
 <label>Till / Paybill Number</label><input id="stkTill" placeholder="e.g. 123456" value="${CLIENT_MPESA.till||''}"><label>Account Number (Paybill only)</label><input id="stkAccount" placeholder="e.g. SHOP001" value="${CLIENT_MPESA.account||''}">
  <button class="btn" onclick="saveMpesa()">Save STK Settings</button>`;
- admin.appendChild(c);
+ (document.querySelector('#admin .card')||admin).appendChild(c);
 },500);
 function saveMpesa(){
  CLIENT_MPESA={stkEndpoint:stkUrl.value.trim(),statusEndpoint:stkStatusUrl.value.trim(),type:stkType.value,till:stkTill.value.trim()};
@@ -1400,8 +1397,8 @@ setInterval(()=>{
 let m=document.getElementById('mpesaCard');
 if(!m||document.getElementById('etimsCard'))return;
 let e=window.CLIENT_ETIMS;
-let c=document.createElement('div');c.className='card';c.id='etimsCard';
-c.innerHTML=`<h3>🧾 eTIMS Settings</h3>
+let c=document.createElement('div');c.className='ulsRow';c.id='etimsCard';
+c.innerHTML=`<h3>eTIMS Settings</h3>
 <label>Business KRA PIN</label><input id="etimsPin" placeholder="P051234567X" value="${e.kraPin||''}">
 <label>Branch ID</label><input id="etimsBranch" placeholder="00" value="${e.branchId||''}">
 <label>Device / Control Unit Serial</label><input id="etimsDevice" placeholder="KRACU..." value="${e.deviceSerial||''}">
@@ -1415,14 +1412,14 @@ c.innerHTML=`<h3>🧾 eTIMS Settings</h3>
 m.after(c);
 },500);
 function saveEtims(){window.CLIENT_ETIMS={kraPin:$('etimsPin').value.trim(),branchId:$('etimsBranch').value.trim(),deviceSerial:$('etimsDevice').value.trim(),systemType:$('etimsType').value,environment:$('etimsEnv').value,endpoint:$('etimsUrl').value.trim(),apiKey:$('etimsKey').value.trim()};localStorage.setItem('etimsSettings',JSON.stringify(window.CLIENT_ETIMS));toast('eTIMS settings saved')}
-function testEtims(){saveEtims();let e=window.CLIENT_ETIMS;let ok=e.kraPin&&e.branchId&&e.deviceSerial&&e.endpoint;$('etimsStatus').textContent=ok?'✅ Details complete. Ready to connect to provider endpoint.':'⚠️ Jaza KRA PIN, Branch ID, Device Serial na Endpoint kwanza.'}
+function testEtims(){saveEtims();let e=window.CLIENT_ETIMS;let ok=e.kraPin&&e.branchId&&e.deviceSerial&&e.endpoint;$('etimsStatus').textContent=ok?'Details complete. Ready to connect to provider endpoint.':'Put KRA PIN, Branch ID, Device Serial na Endpoint kwanza.'}
 window.CLIENT_BIZ=JSON.parse(localStorage.getItem('businessProfile')||'{}');
 setInterval(()=>{
 let m=document.getElementById('mpesaCard');
 if(!m||document.getElementById('bizCard'))return;
 let b=window.CLIENT_BIZ;
-let c=document.createElement('div');c.className='card';c.id='bizCard';
-c.innerHTML=`<h3>🏪 Business Profile</h3>
+let c=document.createElement('div');c.className='ulsRow';c.id='bizCard';
+c.innerHTML=`<h3>Business Profile</h3>
 <label>Business Name</label><input id="bizName" placeholder="eg: Dave Electronics" value="${b.name||''}">
 <label>Logo URL</label><input id="bizLogo" placeholder="https://.../logo.png" value="${b.logo||''}">
 <label>Phone</label><input id="bizPhone" placeholder="07XXXXXXXX" value="${b.phone||''}">
@@ -1436,7 +1433,7 @@ c.innerHTML=`<h3>🏪 Business Profile</h3>
 <label>Account Name</label><input id="bizAccount" placeholder="Account name" value="${b.accountName||''}">
 <label>Receipt Footer</label><input id="bizFooter" placeholder="Thank you for shopping with us" value="${b.footer||''}">
 <button class="btn" onclick="saveBiz()">Save Business Profile</button>`;
-m.before(c);
+c.className='';c.style.cssText='border-top:1px solid #eee;padding:10px 0';var h=c.querySelector('h3');var body=document.createElement('div');body.style.display='none';while(h.nextSibling)body.appendChild(h.nextSibling);var row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center';h.style.cssText='margin:0;font-size:14px;font-weight:400';var lab=document.createElement('label');lab.className='switch';var t=document.createElement('input');t.type='checkbox';t.onchange=function(){body.style.display=this.checked?'block':'none'};lab.appendChild(t);lab.appendChild(document.createElement('span'));row.appendChild(h);row.appendChild(lab);c.appendChild(row);c.appendChild(body);document.getElementById('staffHistCard').after(c);
 },500);
 function saveBiz(){window.CLIENT_BIZ={name:$('bizName').value.trim(),logo:$('bizLogo').value.trim(),phone:$('bizPhone').value.trim(),email:$('bizEmail').value.trim(),town:$('bizTown').value.trim(),address:$('bizAddress').value.trim(),vatRate:+$('bizVat').value||0,vatMode:$('bizVatMode').value,currency:$('bizCurrency').value.trim()||'KSh',till:$('bizTill').value.trim(),accountName:$('bizAccount').value.trim(),footer:$('bizFooter').value.trim()};localStorage.setItem('businessProfile',JSON.stringify(window.CLIENT_BIZ));if(window.CLIENT_BIZ.name)document.title=window.CLIENT_BIZ.name;toast('Business profile saved')}
 function getReceiptText(){
@@ -1501,5 +1498,272 @@ else await characteristic.writeValue(chunk);
 }
 }catch(e){}
 }
-
+</script><script>
+function ulsCard(page,title,html){
+try{
+var c=document.createElement('div');c.className='ulsRow';
+c.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0"><span class="small">'+title+'</span><label class="switch"><input type="checkbox" '+(on?'checked':'')+' onchange="var b=this.closest(\'.ulsRow\').querySelector(\'.ulsBody\');b.style.display=this.checked?\'block\':\'none\';localStorage.setItem(\''+key+'\',this.checked?\'1\':\'0\');if(window.ulsApply)ulsApply()"><span></span></label></div><div class="ulsBody" style="display:'+(on?'block':'none')+'">'+html+'</div>';
+var host=document.querySelector('#'+page+' .card');(host||document.getElementById(page)).appendChild(c);
+}catch(e){}
+}
+try{
+DB.suppliers=DB.suppliers||[];DB.customPayments=DB.customPayments||[];
+DB.customRoles=DB.customRoles||[];DB.units=DB.units||['Bottle','Litres','Millilitres','Packets','Crate'];
+DB.inventory=DB.inventory||[];DB.bottleCounts=DB.bottleCounts||[];
+ulsCard('admin','Suppliers List',
+'<input id="ulsSupName" placeholder="Supplier name"><input id="ulsSupPhone" placeholder="Phone">'+
+'<input id="ulsSupEmail" placeholder="Email"><input id="ulsSupLoc" placeholder="Location">'+
+'<input id="ulsSupProd" placeholder="Products supplied">'+
+'<button class="btn" onclick="ulsAddSup()">Add Supplier</button><div id="ulsSupList"></div>');
+window.ulsDrawSup=function(){
+ulsSupList.innerHTML=DB.suppliers.map(function(s,i){
+return '<div class="row"><span><b>'+s.name+'</b> '+(s.phone||'')+' '+(s.email||'')+' '+(s.loc||'')+' '+(s.prod||'')+'</span>'+
+'<span><button onclick="ulsEditSup('+i+')">Edit</button>'+
+'<button onclick="DB.suppliers.splice('+i+',1);save(\'Supplier removed\');ulsDrawSup()">Remove</button></span></div>'}).join('')};
+window.ulsAddSup=function(){
+if(!ulsSupName.value.trim())return toast('Enter supplier name');
+DB.suppliers.push({name:ulsSupName.value,phone:ulsSupPhone.value,email:ulsSupEmail.value,loc:ulsSupLoc.value,prod:ulsSupProd.value});
+save('Supplier added');ulsDrawSup()};
+window.ulsEditSup=function(i){var s=DB.suppliers[i];
+s.name=prompt('Name',s.name)||s.name;s.phone=prompt('Phone',s.phone||'')||s.phone;
+s.email=prompt('Email',s.email||'')||s.email;s.loc=prompt('Location',s.loc||'')||s.loc;
+s.prod=prompt('Products supplied',s.prod||'')||s.prod;save('Supplier edited');ulsDrawSup()};
+ulsDrawSup();
+ulsCard('admin','Payment Methods List',
+'<input id="ulsNewPay" placeholder="e.g. Airtel Money">'+
+'<button class="btn" onclick="ulsAddPay()">Add Payment Method</button><div id="ulsPayList"></div>');
+window.ulsDrawPay=function(){
+ulsPayList.innerHTML=PAYMENTS.concat(DB.customPayments).map(function(m){
+return '<div class="row"><span>'+m+'</span>'+
+(DB.customPayments.indexOf(m)>-1?'<button onclick="DB.customPayments=DB.customPayments.filter(function(x){return x!=\''+m+'\'});save(\'Payment method removed\');ulsDrawPay();ulsFillPay()">Remove</button>':'')+'</div>'}).join('')};
+window.ulsFillPay=function(){
+var sel=document.getElementById('pay');if(!sel)return;var old=sel.value;
+sel.innerHTML=PAYMENTS.concat(DB.customPayments,['Split']).map(function(m){return '<option>'+m+'</option>'}).join('');
+if(old)sel.value=old};
+window.ulsAddPay=function(){
+if(!ulsNewPay.value.trim())return;
+DB.customPayments.push(ulsNewPay.value.trim());
+save('Payment method added');ulsDrawPay();ulsFillPay()};
+ulsDrawPay();setTimeout(ulsFillPay,800);
+ulsCard('admin','Roles',
+'<input id="ulsNewRole" placeholder="e.g. Cashier, Supervisor, Storekeeper">'+
+'<button class="btn" onclick="ulsAddRole()">Add Role</button><div id="ulsRoleList"></div>');
+window.ulsFillRoles=function(){
+var sel=document.getElementById('sRole');if(!sel)return;
+sel.innerHTML=['Staff','Manager'].concat(DB.customRoles).map(function(r){return '<option>'+r+'</option>'}).join('')};
+window.ulsDrawRoles=function(){
+ulsRoleList.innerHTML=['Admin','Manager','Staff'].concat(DB.customRoles).map(function(r){
+return '<div class="row"><span>'+r+'</span>'+
+(DB.customRoles.indexOf(r)>-1?'<button onclick="DB.customRoles=DB.customRoles.filter(function(x){return x!=\''+r+'\'});save(\'Role removed\');ulsDrawRoles();ulsFillRoles()">Remove</button>':'')+'</div>'}).join('')};
+window.ulsAddRole=function(){
+if(!ulsNewRole.value.trim())return;
+DB.customRoles.push(ulsNewRole.value.trim());
+save('Role added');ulsDrawRoles();ulsFillRoles()};
+ulsDrawRoles();ulsFillRoles();
+ulsCard('admin','Products by Categories',
+'<input id="ulsNewCat" placeholder="New category">'+
+'<button class="btn" onclick="ulsAddCat()">Add Category</button><div id="ulsCatList"></div>');
+window.ulsDrawCats=function(){
+var cats=Object.keys(CATEGORIES).concat(DB.customCats||[]).filter(function(c){return (DB.hiddenCats||[]).indexOf(c)<0});
+ulsCatList.innerHTML=cats.map(function(c){
+return '<div class="row"><span><b>'+c+'</b> ('+DB.products.filter(function(p){return p.cat==c}).length+' products)</span><span>'+
+'<button onclick="ulsRenameCat(\''+c+'\')">Edit</button>'+
+'<button onclick="ulsRemoveCat(\''+c+'\')">Remove</button></span></div>'}).join('')};
+window.ulsAddCat=function(){
+if(ulsNewCat.value.trim())DB.customCats.push(ulsNewCat.value.trim());
+save('Category added');ulsDrawCats();fillCategories();};
+window.ulsRenameCat=function(c){
+var n=prompt('Category name',c);if(!n)return;
+DB.products.forEach(function(p){if(p.cat==c)p.cat=n});
+DB.customCats=(DB.customCats||[]).map(function(x){return x==c?n:x});
+save('Category renamed');ulsDrawCats();render()};
+window.ulsRemoveCat=function(c){
+if(!confirm('Remove category '+c+'? Products move to Other.'))return;
+DB.products.forEach(function(p){if(p.cat==c)p.cat='Other'});
+DB.customCats=(DB.customCats||[]).filter(function(x){return x!=c});
+DB.hiddenCats=DB.hiddenCats||[];if(DB.hiddenCats.indexOf(c)<0)DB.hiddenCats.push(c);
+save('Category removed');ulsDrawCats();fillCategories();render()};
+ulsDrawCats();
+ulsCard('admin','Units of Sale',
+'<input id="ulsNewUnit" placeholder="e.g. Litres, Millilitres, Packets">'+
+'<button class="btn" onclick="ulsAddUnit()">Add Unit</button><div id="ulsUnitList"></div>');
+window.ulsDrawUnits=function(){
+ulsUnitList.innerHTML=DB.units.map(function(u,i){
+return '<div class="row"><span>'+u+'</span>'+
+'<button onclick="DB.units.splice('+i+',1);save(\'Unit removed\');ulsDrawUnits()">Remove</button></div>'}).join('')};
+window.ulsAddUnit=function(){
+if(!ulsNewUnit.value.trim())return;
+DB.units.push(ulsNewUnit.value.trim());save('Unit added');ulsDrawUnits()};
+ulsDrawUnits();
+var ulsHist=document.getElementById('staffHistory');
+if(ulsHist){
+var ulsDel=document.createElement('button');ulsDel.className='btn';
+ulsDel.style.background='#D92D20';ulsDel.style.color='#fff';
+ulsDel.textContent='Delete Staff Sales History';
+ulsDel.onclick=function(){
+var who=document.getElementById('historyStaff').value;
+if(!confirm('Delete sales history for '+(who||'all staff')+'?'))return;
+DB.sales=who?DB.sales.filter(function(s){return s.staff!=who}):[];
+save('Staff sales history deleted');render();
+if(typeof renderStaffHistory=='function')renderStaffHistory()};
+ulsHist.after(ulsDel);
+}
+var ulsShift=document.getElementById('shiftBox');
+if(ulsShift){
+var ulsBc=document.createElement('div');
+ulsBc.innerHTML='<h4>Bottle Count</h4>'+
+'<label class="small">Drink</label><select id="ulsBcDrink"></select>'+
+'<label class="small">Opening Bottles</label><input id="ulsBcOpen" type="number">'+
+'<label class="small">Closing Bottles</label><input id="ulsBcClose" type="number">'+
+'<button class="btn" onclick="ulsSaveBc()">Save Bottle Count</button><div id="ulsBcList"></div>';
+ulsShift.after(ulsBc);
+ulsBcDrink.innerHTML=DB.products.map(function(p){return '<option value="'+p.id+'">'+p.name+'</option>'}).join('');
+}
+window.ulsDrawBc=function(){
+var el=document.getElementById('ulsBcList');if(!el)return;
+el.innerHTML=DB.bottleCounts.slice(-10).reverse().map(function(b){
+return '<div class="row"><span>'+b.drink+'</span><b>'+b.open+' to '+b.close+' (sold '+(b.open-b.close)+')</b></div>'}).join('')};
+window.ulsSaveBc=function(){
+var p=DB.products.find(function(x){return x.id==ulsBcDrink.value});
+DB.bottleCounts.push({t:Date.now(),drink:p?p.name:'',open:+ulsBcOpen.value||0,close:+ulsBcClose.value||0,staff:me?me.name:''});
+save('Bottle count saved');ulsDrawBc()};
+ulsDrawBc();
+ulsCard('reports','Branch Reports','<div id="ulsBranchRep"></div>'+
+'<button class="btn" onclick="ulsDrawBranchRep()">Refresh Branch Reports</button>');
+window.ulsDrawBranchRep=function(){
+ulsBranchRep.innerHTML=['ALL'].concat(DB.branches).map(function(b){
+var rows=DB.sales.filter(function(s){return b=='ALL'||s.branch==b});
+return '<div class="row"><span><b>'+(b=='ALL'?'All Branches':b)+'</b> - '+rows.length+' sales</span>'+
+'<span>'+money(rows.reduce(function(a,s){return a+s.total},0))+' | Profit '+money(rows.reduce(function(a,s){return a+(s.profit||0)},0))+'</span></div>'}).join('')};
+ulsDrawBranchRep();
+ulsCard('more','Inventories / Staff','<h4>Staff</h4><div id="ulsInvStaff"></div>'+
+'<h4>Items</h4><input id="ulsInvName" placeholder="Item name">'+
+'<input id="ulsInvQty" type="number" placeholder="Quantity">'+
+'<label class="small">Assessment Date</label><input id="ulsInvDate" type="date">'+
+'<button class="btn" onclick="ulsAddInv()">Add Item</button><div id="ulsInvItems"></div>');
+window.ulsDrawInv=function(){
+ulsInvStaff.innerHTML=DB.staff.map(function(s){
+return '<div class="row"><span><b>'+s.name+'</b> '+(s.phone||'')+' - '+(s.branch||'')+' - Salary '+money(s.salary||0)+' '+(s.extra||'')+'</span>'+
+'<button onclick="ulsEditInvStaff('+s.id+')">Edit</button></div>'}).join('');
+ulsInvItems.innerHTML=DB.inventory.map(function(i){
+return '<div class="row"><span>'+i.name+' x'+i.qty+'</span><span>'+(i.date||'')+'</span>'+
+'<button onclick="DB.inventory=DB.inventory.filter(function(x){return x.id!='+i.id+'});save(\'Inventory item removed\');ulsDrawInv()">Remove</button></div>'}).join('')};
+window.ulsEditInvStaff=function(id){
+var s=DB.staff.find(function(x){return x.id==id});
+s.phone=prompt('Phone',s.phone||'')||s.phone;
+s.branch=prompt('Branch assigned',s.branch||'')||s.branch;
+s.salary=+prompt('Salary',s.salary||0)||s.salary;
+s.extra=prompt('More details',s.extra||'')||s.extra;
+save('Staff details updated');ulsDrawInv();render()};
+window.ulsAddInv=function(){
+if(!ulsInvName.value.trim())return toast('Enter item name');
+DB.inventory.push({id:Date.now(),name:ulsInvName.value,qty:+ulsInvQty.value||0,date:ulsInvDate.value});
+save('Inventory item added');ulsDrawInv()};
+ulsDrawInv();
+}catch(e){console.log(e)}
+</script><script>
+try{
+ulsCard('admin','Permissions','<div id="ulsPermList"></div>');
+window.ulsDrawPerm=function(){
+ulsPermList.innerHTML=DB.staff.map(function(s){
+return '<div class="row"><span><b>'+s.name+'</b> ('+s.role+')</span><span>'+
+'<label><input type="checkbox" '+(s.canEditPrices?'checked':'')+' onchange="ulsPerm('+s.id+',\'canEditPrices\',this.checked)"> Edit Prices</label> '+
+'<label><input type="checkbox" '+(s.canViewReports?'checked':'')+' onchange="ulsPerm('+s.id+',\'canViewReports\',this.checked)"> Reports</label> '+
+'<label><input type="checkbox" '+(s.canManageShifts?'checked':'')+' onchange="ulsPerm('+s.id+',\'canManageShifts\',this.checked)"> Shifts</label>'+
+'</span></div>'}).join('')};
+window.ulsPerm=function(id,k,v){
+var s=DB.staff.find(function(x){return x.id==id});
+if(s){s[k]=v;save('Permission updated for '+s.name)}};
+ulsDrawPerm();
+}catch(e){}
+setInterval(function(){
+var CLEAR_AUDIT=false;setInterval(()=>{if(CLEAR_AUDIT&&typeof DB!='undefined'&&DB.audit&&DB.audit.length){DB.audit=[];save()}},1000);
+if(!document.getElementById('advCard')){var ac=document.createElement('div');ac.className='card';ac.id='advCard';ac.innerHTML='<h3>Advanced Settings</h3><div id="advBody"></div>';[...document.querySelectorAll('#more>.card')].pop().parentElement.appendChild(ac)}
+if(typeof DB!='undefined'&&DB&&!DB.adv){DB.adv={cats:allCats,units:['kg','g','ml','L','piece','packet','sachet','bag'],suppliers:[],payments:PAYMENTS.slice()};save()}
+window.advAct=function(k,i,a){var arr=k=='products'?DB.products:DB.adv[k];if(a=='add'){var n=prompt('Add new:');if(!n)return;if(k=='products'){var p=prompt('Price for '+n+':','0'),s=prompt('Stock for '+n+':','0');arr.push({name:n,price:+p||0,stock:+s||0,cat:DB.adv.cats[0]||'Pieces',unit:'piece'})}else arr.push(n)}else if(a=='edit'){var c=k=='products'?arr[i].name:arr[i],n=prompt('Edit:',c);if(!n)return;if(k=='products')arr[i].name=n;else arr[i]=n}else{if(!confirm('Delete this?'))return;arr.splice(i,1)}save();advRender();if(typeof renderAll=='function')renderAll()}
+window.advRender=function(){var b=document.getElementById('advBody');if(!b)return;DB.adv=DB.adv||{};if(!DB.adv.catsSynced){DB.adv.cats=Object.keys(CATEGORIES).concat(DB.customCats||[]).filter(function(c){return (DB.hiddenCats||[]).indexOf(c)<0});DB.adv.catsSynced=1;save()}DB.adv.units=DB.adv.units||['bunches','bottles'];DB.adv.cats=DB.adv.cats||[];DB.adv.pays=DB.adv.pays||['Cash','M-Pesa'];function sec(k,t){return '<div><h3>'+t+'</h3>'+DB.adv[k].map(function(v,i){return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0"><span style="flex:1">'+v+'</span><button onclick="advAct(\''+k+'\','+i+',\'edit\')">✏️</button><button onclick="advAct(\''+k+'\','+i+',\'delete\')">🗑️</button></div>'}).join('')+'<button onclick="advAct(\''+k+'\',-1,\'add\')">+ Add '+t+'</button></div>'}b.innerHTML=sec('units','Units')+sec('cats','Categories')+sec('pays','Payment Methods')};
+var ab=document.getElementById('advBody');if(ab&&!ab.dataset.done&&typeof DB!='undefined'&&DB&&DB.adv){ab.dataset.done=1;advRender()}
+setInterval(function(){var s=document.getElementById('pSizeUnit');if(!s||typeof DB=='undefined'||!DB.adv||!DB.adv.units)return;var want=['ml','L'].concat(DB.adv.units);if(s.dataset.u==want.join('|'))return;s.dataset.u=want.join('|');var cur=s.value;s.innerHTML=want.map(function(u){return '<option value="'+u+'">'+(u=='ml'?'Millilitres (ml)':u=='L'?'Litres (L)':u)+'</option>'}).join('');s.value=want.indexOf(cur)>=0?cur:'ml'},800);
+window.advPhone=function(p){p=(p||'').replace(/\D/g,'');if(p.startsWith('0'))p='254'+p.slice(1);return p};
+window.advCall=function(i){var s=DB.adv.suppliers[i];if(s&&s.phone)location.href='tel:+'+advPhone(s.phone)};
+window.advWA=function(i){var s=DB.adv.suppliers[i];if(s&&s.phone)window.open('https://wa.me/'+advPhone(s.phone),'_blank')};
+window.advOpts=function(a,s){a=(Array.isArray(a)?a:Object.keys(a||{})).slice();if(s&&a.indexOf(s)<0)a.unshift(s);return a.map(function(v){return '<option '+(v==s?'selected':'')+'>'+v+'</option>'}).join('')};
+window.advForm=function(k,i){var b=document.getElementById('advBody'),arr=k=='products'?DB.products:DB.adv[k],x=i<0?{}:arr[i],n=typeof x=='string'?x:(x.name||''),e='';if(k=='suppliers')e='<label>Phone<input id="afPhone" value="'+(x.phone||'')+'"></label><label>Email<input id="afEmail" value="'+(x.email||'')+'"></label><label>Town / Location<input id="afTown" value="'+(x.town||'')+'"></label><label>Products Supplied<input id="afProducts" value="'+(x.products||'')+'"></label><label>Extra Details<input id="afExtra" value="'+(x.extra||'')+'"></label>';else if(k=='products')e='<label>Category<select id="afCat">'+opts(DB.adv.cats,x.cat||x.category||'')+'</select></label><label>Type<input id="afType" value="'+(x.type||'')+'"></label><label>Size<input id="afSize" value="'+(x.size||'')+'"></label><label>Unit of Sale<select id="afUnit">'+opts(DB.adv.units,x.unit||'')+'</select></label><label>Buying Price<input id="afBuy" type="number" value="'+(x.buy||x.buyingPrice||0)+'"></label><label>Selling Price<input id="afSell" type="number" value="'+(x.price||x.sellingPrice||0)+'"></label><label>Stock Branch<input id="afBranch" value="'+(x.branch||'')+'"></label><label>Stock Quantity<input id="afStock" type="number" value="'+(x.stock||0)+'"></label>';else if(k=='payments')e='<label>Details / Number<input id="afDetail" value="'+(x.detail||'')+'"></label>';b.innerHTML='<h4>'+(i<0?'Add ':'Edit ')+k+'</h4><label>Name<input id="afName" value="'+n+'"></label>'+e+'<button onclick="advSave(\''+k+'\','+i+')">Save</button> <button onclick="advRender()">Cancel</button>'}
+window.advSave=function(k,i){var arr=k=='products'?DB.products:DB.adv[k],g=function(id){return document.getElementById(id).value},n=g('afName').trim();if(!n)return alert('Name required');var v=n;if(k=='suppliers')v={name:n,phone:g('afPhone'),email:g('afEmail'),town:g('afTown'),products:g('afProducts'),extra:g('afExtra')};else if(k=='products')v=Object.assign(i<0?{}:arr[i],{name:n,cat:g('afCat'),category:g('afCat'),type:g('afType'),size:g('afSize'),unit:g('afUnit'),buy:+g('afBuy')||0,buyingPrice:+g('afBuy')||0,price:+g('afSell')||0,sellingPrice:+g('afSell')||0,branch:g('afBranch'),stock:+g('afStock')||0});else if(k=='payments')v={name:n,detail:g('afDetail')};if(i<0)arr.push(v);else arr[i]=v;save();advRender();if(typeof renderAll=='function')renderAll()}
+window.advAct=function(k,i,a){if(a=='add')return advForm(k,-1);if(a=='edit')return advForm(k,i);var arr=k=='products'?DB.products:DB.adv[k];if(!confirm('Delete this?'))return;arr.splice(i,1);save();advRender();if(typeof renderAll=='function')renderAll()}
+var st=document.createElement('style');st.textContent='#more .card .card{border:0!important;box-shadow:none!important;background:transparent!important;margin:0!important}#more .card h3{display:inline-block!important;vertical-align:middle;margin:0!important} #more .card>h3+label{float:right;margin-top:16px}';document.head.appendChild(st);
+var cards=[...document.querySelectorAll('#more>.card')];var bc=cards.find(c=>c.querySelector(':scope>h3')&&c.querySelector(':scope>h3').textContent.trim().startsWith('Breakage'));var oc=cards.find(c=>c!==bc&&c.querySelector('.card'));if(bc&&oc)oc.insertBefore(bc,oc.firstChild);
+[...document.querySelectorAll('#more>.card>h3')].forEach(h=>{var w=document.createElement('div');w.className='card';h.parentElement.insertBefore(w,h);w.appendChild(h);while(w.nextSibling&&w.nextSibling.tagName!='H3'&&!(w.nextSibling.classList&&w.nextSibling.classList.contains('card')))w.appendChild(w.nextSibling)});
+var titles=['Breakage / Stock Damaged','Returned Item','Settings','Backup Center','Audit Log','Auto Lock','Staff Management','Shift Management','Password Management','Debt Management','Business Profile','M-Pesa STK Push Settings','eTIMS Settings','Advanced Settings'];
+document.querySelectorAll('#admin .card,#admin .ulsRow,#more .card').forEach(function(c){
+if(c.dataset.tog||c.querySelector('.card'))return;
+var h=c.querySelector(':scope > h3');
+if(!h)return;
+var t=h.textContent.trim();
+var match=titles.some(function(x){return t.indexOf(x)>-1});
+if(!match)return;
+c.dataset.ulsTog=1;
+var body=document.createElement('div');
+body.className='ulsBody';body.style.display='none';
+while(c.children.length>1&&c.children[1].tagName!='H3'&&!c.children[1].classList.contains('card'))body.appendChild(c.children[1]);
+var head=document.createElement('div');
+head.style.cssText='display:flex;justify-content:space-between;align-items:center';
+h.style.margin='0';
+head.appendChild(h);
+var lab=document.createElement('label');lab.className='switch';
+lab.innerHTML='<input type="checkbox"><span></span>';
+lab.querySelector('input').onchange=function(){
+body.style.display=this.checked?'block':'none'};
+head.appendChild(lab);
+c.appendChild(head);c.appendChild(body);h.style.cssText='margin:10px 0;font-size:14px;font-weight:normal';var host=document.querySelector('#admin .card');if(host&&host!==c&&c.closest('#admin')){c.classList.remove('card');host.appendChild(c);}var pb=document.getElementById('passwordBody');if(pb&&host&&pb.parentElement.parentElement!==host){pb.parentElement.classList.remove('card');host.appendChild(pb.parentElement);}
+});
+},50);
+</script><script>
+function autoLabels(){
+  document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(function(el){
+    var name=(el.placeholder||'').trim();
+    if(!name||/^\d+$/.test(name)||/^(search|tafuta)/i.test(name))return;
+    if(['hidden','checkbox','radio','file','button','submit'].includes(el.type))return;
+    var old=el.previousElementSibling;
+    if(old&&old.classList.contains('autoLabel')){old.textContent=name;return;}
+    var lab=document.createElement('label');
+    lab.className='autoLabel';
+    lab.textContent=name;
+    lab.style.cssText='display:block;font-size:12px;font-weight:600;margin:10px 0 4px;opacity:.75';
+    el.parentNode.insertBefore(lab,el);el.placeholder='';
+  });
+}
+window.addEventListener('load',function(){setTimeout(autoLabels,800);});
+setInterval(autoLabels,1500);
+</script><script>
+(function(){
+let last=Date.now(),locked=false;
+['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,()=>last=Date.now(),true));
+function mins(){
+ let all=[...document.querySelectorAll('label,div,p,span')];
+ let lab=all.find(x=>x.children.length===0&&/Auto-lock minutes/i.test(x.textContent));
+ if(!lab)return 5;
+ let inp=[...document.querySelectorAll('input')].find(i=>lab.compareDocumentPosition(i)&Node.DOCUMENT_POSITION_FOLLOWING);
+ let v=parseFloat(inp?inp.value:5);
+ return isNaN(v)?5:v;
+}
+setInterval(()=>{
+ let m=mins();
+ if(!m||locked)return;
+ if(Date.now()-last>=m*60000){
+  locked=true;
+  let o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;background:#111;color:#fff;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:sans-serif';
+  o.innerHTML='<h2>Locked</h2><button style="padding:12px 28px;font-size:16px">Unlock</button>';
+  o.querySelector('button').onclick=()=>{o.remove();locked=false;last=Date.now()};
+  document.body.appendChild(o);
+ }
+},1000);
+})();
+</script><script>
+const ADVANCED_SETTINGS=true;
+setInterval(function(){
+ let c=document.getElementById('advCard');
+ if(c)c.style.display=ADVANCED_SETTINGS?'':'none';
+},300);
 </script></body></html>
