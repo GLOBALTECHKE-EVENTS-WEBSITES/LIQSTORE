@@ -1714,7 +1714,7 @@ body.style.display=this.checked?'block':'none'};
 head.appendChild(lab);
 c.appendChild(head);c.appendChild(body);h.style.cssText='margin:10px 0;font-size:14px;font-weight:normal';var host=document.querySelector('#admin .card');if(host&&host!==c&&(c.closest('#admin')||h.textContent.indexOf('M-Pesa')===0||h.textContent.indexOf('eTIMS')===0)){c.classList.remove('card');host.appendChild(c);}var pb=document.getElementById('passwordBody');if(pb&&host&&pb.parentElement.parentElement!==host){pb.parentElement.classList.remove('card');host.appendChild(pb.parentElement);}
 });
-},50);
+},500);
 </script><script>
 function autoLabels(){
   document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(function(el){
@@ -1732,35 +1732,4 @@ function autoLabels(){
 }
 window.addEventListener('load',function(){setTimeout(autoLabels,800);});
 setInterval(autoLabels,1500)
-</script><script>
-setInterval(function(){
-['mpesaCard','etimsCard'].forEach(function(id){
-var c=document.getElementById(id);
-if(!c||c.dataset.done)return;
-var h=c.querySelector('h3');
-if(!h)return;
-c.dataset.done='1';
-var body=document.createElement('div');
-body.style.display='none';
-Array.from(c.childNodes).forEach(function(n){if(n!==h)body.appendChild(n);});
-var head=document.createElement('div');
-head.style.cssText='display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:8px 0';
-h.style.margin='0';
-var sw=document.createElement('span');
-sw.style.cssText='width:42px;height:24px;border-radius:20px;background:#cbd5e1;position:relative;flex:none;transition:.2s';
-var knob=document.createElement('span');
-knob.style.cssText='width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:.2s';
-sw.appendChild(knob);
-head.appendChild(h);
-head.appendChild(sw);
-c.appendChild(head);
-c.appendChild(body);
-head.onclick=function(){
-var open=body.style.display==='none';
-body.style.display=open?'block':'none';
-sw.style.background=open?'#2563eb':'#cbd5e1';
-knob.style.left=open?'21px':'3px';
-};
-});
-},300);
 </script></body></html>
